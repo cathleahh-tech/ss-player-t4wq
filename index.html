@@ -210,6 +210,50 @@
   #relock{margin-left:auto; flex:0 0 auto; width:30px; height:30px; border:none; border-radius:50%;
     background:#fff3ea; color:#a3592b; font-size:13px; line-height:1; cursor:pointer; font-family:inherit;
     box-shadow:inset 0 0 0 1.5px #ffe3d3}
+  /* ── 이어듣기 바 ── */
+  #playbar{display:flex; gap:7px; overflow-x:auto; padding:9px 0 1px; scrollbar-width:none}
+  #playbar::-webkit-scrollbar{display:none}
+  .pbtn{
+    flex:0 0 auto; display:inline-flex; align-items:center; gap:5px; white-space:nowrap;
+    padding:9px 13px; border-radius:12px; border:1.5px solid var(--line); background:#fff;
+    color:#8b7565; font-size:12.5px; font-weight:800; font-family:inherit; cursor:pointer;
+  }
+  .pbtn.main{background:linear-gradient(135deg,var(--ink),#3d4a68); color:#fff; border-color:transparent;
+    box-shadow:0 3px 10px rgba(31,42,68,.22)}
+  .pbtn.on{background:var(--gold); border-color:var(--gold); color:#5a3a00}
+  .pbtn:active{transform:translateY(1px)}
+  .pbtn[disabled]{cursor:default}
+  /* ── 플레이어 조작부 ── */
+  .qline{display:flex; align-items:center; gap:6px; font-size:11.5px; font-weight:800; color:var(--accent); margin:0 0 2px}
+  .qline .lab{color:#a99a8c; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:190px}
+  .pmsg{font-size:12px; color:#a3592b; background:#fff6f3; border:1px solid #ffdccf; border-radius:11px;
+    padding:8px 10px; margin:8px 0 0; line-height:1.5; word-break:keep-all}
+  .pmsg b{color:#d3330f}
+  .controls{display:flex; gap:7px; margin-top:8px}
+  .controls button, .controls a{
+    flex:1 1 0; display:flex; align-items:center; justify-content:center; gap:4px; text-align:center;
+    font-size:13px; font-weight:800; padding:11px 4px; border-radius:12px; cursor:pointer; font-family:inherit;
+    border:1.5px solid var(--line); background:#fff; color:#4a5a75; text-decoration:none; white-space:nowrap;
+  }
+  .controls button.pri{flex:1.2 1 0; background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#fff;
+    border:none; box-shadow:0 3px 10px rgba(255,107,74,.25)}
+  .controls a.yt{color:#d3330f; border-color:#ffd6cb; background:#fff6f3}
+  .controls .tog.on{background:#fffaef; border-color:#ffe0a3; color:#8a5a00}
+  .controls button:active, .controls a:active{transform:translateY(1px)}
+  /* ── 미니 플레이어 ── */
+  #mini{position:fixed; left:8px; right:8px; bottom:calc(8px + env(safe-area-inset-bottom)); z-index:70;
+    display:none; align-items:center; gap:6px; padding:8px; border-radius:18px; background:#fff;
+    border:1px solid var(--line); box-shadow:0 -4px 22px rgba(60,40,30,.18)}
+  #mini.show{display:flex}
+  #mini .mi{flex:1 1 auto; min-width:0; padding:0 2px}
+  #mini .mi b{display:block; font-size:13px; letter-spacing:-.2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  #mini .mi span{font-size:11px; color:var(--accent); font-weight:800}
+  #mini button{border:none; border-radius:11px; background:#f7f2ec; color:#6d5a4b; font-size:13px; font-weight:800;
+    font-family:inherit; width:34px; height:34px; padding:0; cursor:pointer; flex:0 0 auto}
+  #mini button.pri{width:40px; background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#fff}
+  #mini button.up{background:#fff3ea; color:#a3592b}
+  body.hasmini{padding-bottom:74px}
+  .card.flash{box-shadow:0 0 0 3px var(--gold), var(--shadow)}
 </style>
 </head>
 <body>
@@ -330,6 +374,11 @@ window.SS_LOCK = (function () {
 
 <main>
   <noscript><p style="padding:16px;background:#fff3ea;border-radius:12px">이 페이지는 자바스크립트가 필요해요. 브라우저에서 다시 열어 주세요.</p></noscript>
+  <div id="playbar" role="group" aria-label="이어듣기">
+    <button type="button" class="pbtn main" id="playAllBtn">▶ 전체 90곡 이어듣기</button>
+    <button type="button" class="pbtn" id="playListBtn">▶ 현재 목록 <span id="listN">90</span>곡</button>
+    <button type="button" class="pbtn" id="shufBtn" aria-pressed="false">🔀 셔플</button>
+  </div>
   <div id="count"></div>
   <div id="list"></div>
   <div id="empty"><span class="big">🔍</span>찾는 노래가 없어요.<br>다른 말로 찾아보세요 (예: 양치 · 목욕 · 잠 · 동물)</div>
@@ -339,19 +388,39 @@ window.SS_LOCK = (function () {
 <div id="sheet" aria-hidden="true">
   <div class="sheet-inner">
     <div class="sheet-head">
-      <div class="t"><b id="pTitle">—</b><span id="pSit"></span></div>
+      <div class="t">
+        <div class="qline"><span id="qPos">1 / 90</span><span class="lab" id="qLab">전체 90곡</span></div>
+        <b id="pTitle">—</b><span id="pSit"></span>
+      </div>
       <button id="closeSheet" aria-label="플레이어 닫기">✕</button>
     </div>
     <div class="frame"><iframe id="yt" title="유튜브 플레이어" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
-    <p class="hint" id="pHint">영상이 안 나오면 아래 <b>YouTube에서 열기</b>를 눌러 주세요. (파일을 그냥 열었을 때는 유튜브가 재생을 막는 경우가 있어요.)</p>
+    <p class="hint" id="pHint">영상이 끝나면 다음 곡이 자동으로 이어져요. 재생이 안 되면 아래 <b>YouTube에서 열기</b>를 눌러 주세요.</p>
+    <p class="pmsg" id="pMsg" role="status" hidden></p>
     <a id="wsLink" class="sheet-ws" href="#" target="_blank" rel="noopener" hidden></a>
-    <div class="sheet-actions">
-      <button id="prevBtn" aria-label="이전 곡">◀</button>
-      <a id="ytLink" class="yt" href="#" target="_blank" rel="noopener">YouTube에서 열기</a>
-      <a id="siteLink" href="#" target="_blank" rel="noopener">가사·활동지</a>
-      <button id="nextBtn" aria-label="다음 곡">▶</button>
+    <div class="controls">
+      <button type="button" id="prevBtn" aria-label="이전 곡">◀ 이전</button>
+      <button type="button" id="pauseBtn" class="pri" aria-label="일시정지">⏸ 일시정지</button>
+      <button type="button" id="nextBtn" aria-label="다음 곡">다음 ▶</button>
+    </div>
+    <div class="controls">
+      <a id="ytLink" class="yt" href="#" target="_blank" rel="noopener">▶ YouTube에서 열기</a>
+      <a id="siteLink" href="#" target="_blank" rel="noopener">📄 가사·활동지</a>
+    </div>
+    <div class="controls">
+      <button type="button" id="contBtn" class="tog on">🔁 연속재생 ON</button>
+      <button type="button" id="scrollBtn">📍 현재 곡 위치로</button>
     </div>
   </div>
+</div>
+
+<div id="mini" role="region" aria-label="미니 플레이어">
+  <button type="button" id="miniPause" class="pri" aria-label="일시정지">⏸</button>
+  <div class="mi"><b id="miniTitle">—</b><span id="miniSub">—</span></div>
+  <button type="button" id="miniPrev" aria-label="이전 곡">◀</button>
+  <button type="button" id="miniNext" aria-label="다음 곡">▶</button>
+  <button type="button" id="miniOpen" class="up" aria-label="플레이어 펼치기">▲</button>
+  <button type="button" id="miniClose" aria-label="정지하고 닫기">✕</button>
 </div>
 
 <script>
@@ -476,56 +545,288 @@ function render() {
       : '<span class="big">🔍</span>찾는 노래가 없어요.<br>다른 말로 찾아보세요 (예: 양치 · 목욕 · 잠 · 동물)';
   }
   renderTabs();
+  paintBar();
 }
 
-function openPlayer(id) {
-  const s = SONGS.find(x => x.id === id);
+/* ══════════ 이어듣기 플레이어 (YouTube IFrame Player API) ══════════ */
+let ytPlayer = null, ytReady = false, apiReady = false, apiCbs = [];
+let queue = [], origQueue = [], qi = -1, queueLabel = '';
+let continuous = true, shuffleOn = false, errStreak = 0, watchdogTimer = null;
+try { continuous = localStorage.getItem('sss90.cont.v1') !== 'off'; } catch (e) {}
+try { shuffleOn = localStorage.getItem('sss90.shuf.v1') === 'on'; } catch (e) {}
+
+function curSong() { return SONGS.find(s => s.id === queue[qi]) || null; }
+function savePrefs() {
+  try {
+    localStorage.setItem('sss90.cont.v1', continuous ? 'on' : 'off');
+    localStorage.setItem('sss90.shuf.v1', shuffleOn ? 'on' : 'off');
+  } catch (e) {}
+}
+function shuffleArr(a) {
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; }
+  return a;
+}
+function msg(html) {
+  const p = el('pMsg');
+  if (!p) return;
+  if (!html) { p.hidden = true; p.innerHTML = ''; return; }
+  p.hidden = false; p.innerHTML = html;
+}
+function setPauseIcon(txt) {
+  const b = el('pauseBtn'), m = el('miniPause');
+  const playing = txt === '⏸';
+  if (b) { b.textContent = playing ? '⏸ 일시정지' : '▶ 재생'; b.setAttribute('aria-label', playing ? '일시정지' : '재생'); }
+  if (m) { m.textContent = playing ? '⏸' : '▶'; m.setAttribute('aria-label', playing ? '일시정지' : '재생'); }
+}
+function syncPauseIcon() {
+  let st = 0;
+  try { if (ytReady && ytPlayer && ytPlayer.getPlayerState) st = ytPlayer.getPlayerState(); } catch (e) {}
+  setPauseIcon(st === 1 ? '⏸' : '▶');
+}
+
+function loadYT() {
+  if (apiReady) { initYT(); return; }
+  if (el('ytApi')) return;
+  const s = document.createElement('script');
+  s.id = 'ytApi';
+  s.src = 'https://www.youtube.com/iframe_api';
+  s.onerror = () => msg('유튜브 플레이어를 불러오지 못했어요. 아래 <b>YouTube에서 열기</b>로 들을 수 있어요.');
+  document.head.appendChild(s);
+}
+window.onYouTubeIframeAPIReady = function () { apiReady = true; initYT(); };
+
+function initYT() {
+  if (ytPlayer || !window.YT || !YT.Player) return;
+  ytPlayer = new YT.Player('yt', {
+    host: 'https://www.youtube-nocookie.com',
+    width: '100%', height: '100%',
+    playerVars: { playsinline: 1, rel: 0, modestbranding: 1, enablejsapi: 1, origin: location.origin },
+    events: {
+      onReady: function () {
+        ytReady = true;
+        const cbs = apiCbs; apiCbs = [];
+        cbs.forEach(function (f) { try { f(); } catch (e) {} });
+        syncPauseIcon();
+      },
+      onStateChange: onYTState,
+      onError: onYTError
+    }
+  });
+}
+function withYT(fn) {
+  if (ytReady && ytPlayer) { try { fn(); } catch (e) { msg('플레이어 오류: ' + (e && e.message ? e.message : e)); } return; }
+  apiCbs.push(fn);
+  loadYT();
+}
+
+function playCurrent() {
+  const s = curSong();
   if (!s) return;
-  playingId = id;
-  el('pTitle').textContent = `${s.id}. ${s.titleEn} · ${s.titleKo}`;
-  el('pSit').textContent = s.situation;
-  const frame = el('yt');
-  if (s.youtubeId) {
-    frame.src = `https://www.youtube-nocookie.com/embed/${s.youtubeId}?autoplay=1&playsinline=1&rel=0&modestbranding=1`;
-    el('pHint').style.display = 'block';
-  } else {
-    frame.removeAttribute('src');
-    el('pHint').style.display = 'block';
+  errStreak = 0;
+  if (!s.youtubeId) { msg('이 곡은 영상 주소가 없어요. <b>YouTube에서 열기</b>로 찾아 주세요.'); setPauseIcon('▶'); return; }
+  withYT(function () {
+    clearTimeout(watchdogTimer);
+    try { ytPlayer.loadVideoById(s.youtubeId); }
+    catch (e) { msg('재생을 시작하지 못했어요. 가운데 <b>▶</b> 버튼을 눌러 주세요.'); return; }
+    setPauseIcon('⏸');
+    watchdogTimer = setTimeout(function () {
+      if (!ytReady || !ytPlayer || !ytPlayer.getPlayerState) return;
+      let st = -1;
+      try { st = ytPlayer.getPlayerState(); } catch (e) { return; }
+      if (st === -1 || st === 5) { msg('재생이 멈춰 있어요. 가운데 <b>▶</b> 버튼을 한 번 눌러 주세요.'); setPauseIcon('▶'); }
+    }, 9000);
+  });
+}
+
+function onYTState(e) {
+  const st = e.data;
+  if (st === 1) { errStreak = 0; setPauseIcon('⏸'); msg(''); }
+  else if (st === 2) { setPauseIcon('▶'); }
+  else if (st === 3) { msg(''); }
+  else if (st === 0) {
+    clearTimeout(watchdogTimer);
+    if (continuous && queue.length > 1) { nextSong(); }
+    else { setPauseIcon('▶'); msg('이 곡이 끝났어요. <b>다음 ▶</b>으로 이어 들을 수 있어요.'); }
   }
-  el('ytLink').href = `https://www.youtube.com/watch?v=${s.youtubeId || ''}`;
-  el('siteLink').href = s.qrUrl || '#';
-  const wsLink = el('wsLink');
-  if (s.wsPdf) {
-    wsLink.hidden = false;
-    wsLink.href = s.wsPdf;
-    wsLink.textContent = `📄 활동지 열기 · 인쇄 (${s.wsPages}쪽)`;
+}
+
+function onYTError(e) {
+  const map = {
+    2: '이 영상은 이 화면에서 재생할 수 없어요.',
+    5: '영상 형식 문제로 재생이 안 돼요.',
+    100: '영상이 비공개이거나 삭제됐어요.',
+    101: '올린 사람이 다른 사이트에서의 재생을 막았어요.',
+    150: '올린 사람이 다른 사이트에서의 재생을 막았어요.'
+  };
+  errStreak++;
+  const why = map[e.data] || '이 영상을 재생할 수 없어요.';
+  if (continuous && errStreak <= 5 && queue.length > 1) {
+    msg(why + ' 다음 곡으로 넘어갑니다…');
+    setTimeout(function () { if (errStreak <= 5) nextSong(); }, 1500);
   } else {
-    wsLink.hidden = true;
-    wsLink.removeAttribute('href');
+    msg(why + ' <b>YouTube에서 열기</b>로 들을 수 있어요.');
+    setPauseIcon('▶');
   }
+}
+
+function listLabel() {
+  if (query) return '⌕ ' + query + ' · ' + visible.length + '곡';
+  if (filter === 'fav') return '★ 즐겨찾기 ' + visible.length + '곡';
+  if (filter === 'all') return '전체 ' + visible.length + '곡';
+  const c = CATS.find(c => c.id === filter);
+  return (c ? c.label : '') + ' ' + visible.length + '곡';
+}
+
+function startQueue(ids, label, startId) {
+  if (!ids.length) { msg('재생할 곡이 없어요.'); return; }
+  origQueue = ids.slice();
+  let q = ids.slice();
+  let pos = 0;
+  if (shuffleOn && q.length > 1) {
+    const first = startId != null ? startId : q[0];
+    q = shuffleArr(q.filter(id => id !== first));
+    q.unshift(first);
+    pos = 0;
+  } else {
+    pos = startId != null ? q.indexOf(startId) : 0;
+    if (pos < 0) { q.unshift(startId); pos = 0; }
+  }
+  queue = q; qi = pos; queueLabel = label;
+  renderNow();
+  openSheet();
+  playCurrent();
+}
+
+function nextSong() {
+  if (!queue.length) return;
+  qi = (qi + 1) % queue.length;
+  errStreak = 0;
+  renderNow(); playCurrent();
+}
+function prevSong() {
+  if (!queue.length) return;
+  qi = (qi - 1 + queue.length) % queue.length;
+  errStreak = 0;
+  renderNow(); playCurrent();
+}
+
+function renderNow() {
+  const s = curSong();
+  playingId = s ? s.id : null;
+  if (s) {
+    el('pTitle').textContent = s.titleEn + ' · ' + s.titleKo;
+    el('pSit').textContent = s.situation;
+    el('qPos').textContent = (qi + 1) + ' / ' + queue.length;
+    el('qLab').textContent = queueLabel;
+    el('ytLink').href = 'https://www.youtube.com/watch?v=' + (s.youtubeId || '');
+    el('siteLink').href = s.qrUrl || '#';
+    const wsLink = el('wsLink');
+    if (s.wsPdf) {
+      wsLink.hidden = false; wsLink.href = s.wsPdf;
+      wsLink.textContent = '📄 활동지 열기 · 인쇄 (' + s.wsPages + '쪽)';
+    } else {
+      wsLink.hidden = true; wsLink.removeAttribute('href');
+    }
+    el('miniTitle').textContent = s.titleEn;
+    el('miniSub').textContent = (qi + 1) + ' / ' + queue.length + ' · ' + queueLabel;
+    if (document.title.indexOf('▶') !== 0) document.title = '▶ ' + s.titleEn + ' · 슈퍼심플송';
+  }
+  document.querySelectorAll('.card.playing').forEach(c => c.classList.remove('playing'));
+  if (s) {
+    const card = document.querySelector('.card[data-id="' + s.id + '"]');
+    if (card) card.classList.add('playing');
+  }
+  syncPauseIcon();
+}
+
+function openSheet() {
   el('sheet').classList.add('open');
   el('sheet').setAttribute('aria-hidden', 'false');
   document.body.style.overflow = 'hidden';
-  document.querySelectorAll('.card.playing').forEach(c => c.classList.remove('playing'));
-  const card = document.querySelector(`.card[data-id="${id}"]`);
-  if (card) card.classList.add('playing');
+  el('mini').classList.remove('show');
+  document.body.classList.remove('hasmini');
 }
-
-function closePlayer() {
+function foldSheet() {
   el('sheet').classList.remove('open');
   el('sheet').setAttribute('aria-hidden', 'true');
-  el('yt').removeAttribute('src');
+  document.body.style.overflow = '';
+  if (playingId) {
+    el('mini').classList.add('show');
+    document.body.classList.add('hasmini');
+  }
+}
+function stopAll() {
+  try { if (ytReady && ytPlayer && ytPlayer.stopVideo) ytPlayer.stopVideo(); } catch (e) {}
+  clearTimeout(watchdogTimer);
+  queue = []; origQueue = []; qi = -1; playingId = null; queueLabel = '';
+  el('sheet').classList.remove('open');
+  el('sheet').setAttribute('aria-hidden', 'true');
+  el('mini').classList.remove('show');
+  document.body.classList.remove('hasmini');
   document.body.style.overflow = '';
   document.querySelectorAll('.card.playing').forEach(c => c.classList.remove('playing'));
-  playingId = null;
+  document.title = '슈퍼심플송 90곡 · 원터치 노래';
 }
 
-function step(dir) {
-  if (!visible.length) return;
-  let i = visible.findIndex(s => s.id === playingId);
-  if (i < 0) i = 0;
-  else i = (i + dir + visible.length) % visible.length;
-  openPlayer(visible[i].id);
+function togglePause() {
+  if (!queue.length) return;
+  if (!ytReady) { playCurrent(); return; }
+  let st = -1;
+  try { st = ytPlayer.getPlayerState(); } catch (e) {}
+  if (st === 1) { try { ytPlayer.pauseVideo(); } catch (e) {} setPauseIcon('▶'); }
+  else if (st === 0) { playCurrent(); }
+  else if (st === 3) { try { ytPlayer.playVideo(); } catch (e) { playCurrent(); } setPauseIcon('⏸'); }
+  else { try { ytPlayer.playVideo(); } catch (e) { playCurrent(); } setPauseIcon('⏸'); }
+}
+
+function toggleContinuous() {
+  continuous = !continuous;
+  savePrefs();
+  paintToggles();
+}
+function toggleShuffle() {
+  shuffleOn = !shuffleOn;
+  savePrefs();
+  paintToggles();
+  if (queue.length > 1) {
+    const cur = queue[qi];
+    if (shuffleOn) {
+      const rest = shuffleArr(queue.filter(function (id, i) { return i !== qi; }));
+      queue = [cur].concat(rest); qi = 0;
+    } else {
+      const idx = origQueue.indexOf(cur);
+      if (idx >= 0) { queue = origQueue.slice(); qi = idx; }
+    }
+    renderNow();
+  }
+}
+function paintToggles() {
+  const c = el('contBtn');
+  if (c) { c.textContent = continuous ? '🔁 연속재생 ON' : '➡️ 연속재생 OFF'; c.classList.toggle('on', continuous); }
+  const s = el('shufBtn');
+  if (s) { s.classList.toggle('on', shuffleOn); s.setAttribute('aria-pressed', String(shuffleOn)); }
+}
+function paintBar() {
+  const n = el('listN');
+  if (n) n.textContent = visible.length;
+  const pb = el('playListBtn');
+  if (pb) { pb.disabled = !visible.length; pb.style.opacity = visible.length ? '' : '.45'; }
+}
+
+function scrollToCurrent() {
+  const s = curSong();
+  if (!s) return;
+  let card = document.querySelector('.card[data-id="' + s.id + '"]');
+  if (!card) {
+    filter = 'all'; query = ''; el('q').value = ''; el('clearQ').hidden = true;
+    saveFilter(); render();
+    card = document.querySelector('.card[data-id="' + s.id + '"]');
+  }
+  if (!card) return;
+  foldSheet();
+  card.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  card.classList.add('flash');
+  setTimeout(function () { card.classList.remove('flash'); }, 1800);
 }
 
 el('list').addEventListener('click', (ev) => {
@@ -540,7 +841,7 @@ el('list').addEventListener('click', (ev) => {
     return;
   }
   const kind = act.dataset.act;
-  if (kind === 'play') { openPlayer(id); }
+  if (kind === 'play') { startQueue(visible.map(s => s.id), listLabel(), id); }
   else if (kind === 'fav') {
     const on = favs.has(id);
     if (on) favs.delete(id); else favs.add(id);
@@ -590,16 +891,29 @@ el('q').addEventListener('input', (ev) => {
 el('clearQ').addEventListener('click', () => {
   el('q').value = ''; el('clearQ').hidden = true; query = ''; render(); el('q').focus();
 });
-el('closeSheet').addEventListener('click', closePlayer);
-el('prevBtn').addEventListener('click', () => step(-1));
-el('nextBtn').addEventListener('click', () => step(1));
+el('closeSheet').addEventListener('click', foldSheet);
+el('prevBtn').addEventListener('click', prevSong);
+el('nextBtn').addEventListener('click', nextSong);
+el('pauseBtn').addEventListener('click', togglePause);
+el('contBtn').addEventListener('click', toggleContinuous);
+el('scrollBtn').addEventListener('click', scrollToCurrent);
+el('miniPrev').addEventListener('click', prevSong);
+el('miniNext').addEventListener('click', nextSong);
+el('miniPause').addEventListener('click', togglePause);
+el('miniOpen').addEventListener('click', openSheet);
+el('miniClose').addEventListener('click', stopAll);
+el('playAllBtn').addEventListener('click', () => startQueue(SONGS.map(s => s.id), '전체 90곡'));
+el('playListBtn').addEventListener('click', () => startQueue(visible.map(s => s.id), listLabel()));
+el('shufBtn').addEventListener('click', toggleShuffle);
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && el('sheet').classList.contains('open')) closePlayer();
+  if (e.key === 'Escape' && el('sheet').classList.contains('open')) foldSheet();
 });
 
 el('relock').addEventListener('click', window.SS_LOCK.relock);
 
+paintToggles();
 render();
+loadYT();
 </script>
 </body>
 </html>

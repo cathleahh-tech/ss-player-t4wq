@@ -86,6 +86,45 @@ footer b{color:var(--ink)}
   .searchbar input{background:#1b1e2b;color:#eef0f8}
   .playall{background:#2a2f52}
 }
+/* ── 이어듣기 버튼 ── */
+.pbar{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 0}
+.pbtn{border:1px solid rgba(255,255,255,.34);background:rgba(255,255,255,.13);color:#fff;font-family:inherit;
+  font-size:12.5px;font-weight:800;padding:9px 12px;border-radius:11px;cursor:pointer;white-space:nowrap;
+  -webkit-tap-highlight-color:transparent}
+.pbtn.main{background:var(--accent);color:#3a2b00;border-color:var(--accent)}
+.pbtn.on{background:#7ce0a0;border-color:#7ce0a0;color:#053a1c}
+.pbtn:active{transform:translateY(1px)}
+/* ── 하단 플레이어 ── */
+#pl{position:fixed;left:0;right:0;bottom:0;z-index:90;display:none;
+  background:var(--card);border-top:1px solid var(--line);border-radius:18px 18px 0 0;
+  box-shadow:0 -6px 24px rgba(30,34,51,.22);padding:8px 10px calc(8px + env(safe-area-inset-bottom))}
+#pl.show{display:block}
+#pl .pl-frame{position:relative;width:100%;max-width:540px;margin:0 auto 8px;aspect-ratio:16/9;
+  background:#000;border-radius:12px;overflow:hidden}
+#pl.folded .pl-frame{display:none}
+#pl .pl-frame>div,#pl .pl-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+#pl .pl-note{font-size:11.5px;color:#c0392b;font-weight:700;margin:0 auto 6px;max-width:680px;line-height:1.5}
+#pl .pl-bar{display:flex;align-items:center;gap:6px;max-width:680px;margin:0 auto}
+#pl .pl-info{flex:1 1 auto;min-width:0}
+#pl .pl-info b{display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pl .pl-info span{font-size:11.5px;color:var(--c2);font-weight:800}
+#pl .pl-b{flex:0 0 auto;width:34px;height:34px;border:none;border-radius:10px;background:var(--line);color:var(--ink);
+  font-size:13px;font-weight:800;font-family:inherit;cursor:pointer;padding:0}
+#pl .pl-b.pri{width:40px;background:var(--c2);color:#fff}
+#pl .pl-more{display:flex;gap:6px;max-width:680px;margin:7px auto 0}
+#pl .pl-more a,#pl .pl-more button{flex:1 1 auto;text-align:center;font-size:11.5px;font-weight:800;padding:8px 3px;
+  border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--sub);text-decoration:none;
+  font-family:inherit;cursor:pointer;white-space:nowrap}
+#pl .pl-more a{color:#c0392b;border-color:#f3c7bd}
+#pl .pl-more button.on{background:#eaf3ff;border-color:#bcd7ff;color:#1e5fc4}
+#pl #plStop{flex:0 0 40px}
+body.pl-open{padding-bottom:150px}
+body.pl-open.pl-video{padding-bottom:320px}
+a.playing{outline:2.5px solid var(--c2);outline-offset:-2px;border-radius:12px}
+@media (prefers-color-scheme:dark){
+  #pl .pl-b{background:#2a2f42;color:#eef0f8}
+  #pl .pl-more button.on{background:#12304f;border-color:#1e5fc4;color:#9cc4ff}
+}
 </style>
 <style>
 /* ── 리아님 전용 4자리 비밀번호 잠금 (lj) ── */
@@ -239,7 +278,16 @@ html.lj-locked body > *:not(#ljLock){visibility:hidden !important}
 <header>
   <span class="badge">78편 전부 확인 완료</span>
   <h1>슈퍼파닉스 한글 · 책 QR 영상 모음</h1>
-  <p>책 속 QR을 찍었을 때 나오는 영상을 1~4권 전부 한 페이지에 모았어요. 글자를 누르면 유튜브에서 바로 재생됩니다.</p>
+  <p>책 속 QR을 찍었을 때 나오는 영상을 1~4권 전부 한 페이지에 모았어요. 글자를 누르면 이 페이지에서 바로 재생됩니다.</p>
+  <div class="pbar" role="group" aria-label="이어듣기">
+    <button type="button" class="pbtn main" data-q="all">▶ 78편 전체 이어듣기</button>
+    <button type="button" class="pbtn" data-q="b1">1권 11</button>
+    <button type="button" class="pbtn" data-q="b2">2권 40</button>
+    <button type="button" class="pbtn" data-q="b3">3권 9</button>
+    <button type="button" class="pbtn" data-q="b4">4권 18</button>
+    <button type="button" class="pbtn" data-q="bonus">보너스 20</button>
+    <button type="button" class="pbtn" id="shufBtn">🔀 셔플</button>
+  </div>
 </header>
 
 <nav>
@@ -251,7 +299,8 @@ html.lj-locked body > *:not(#ljLock){visibility:hidden !important}
 
 <div class="note">
 <b>이 페이지 사용법</b><br>
-· 글자 카드를 누르면 그 글자 영상이 바로 열리고, 이어서 같은 권의 다음 영상이 자동 재생돼요.<br>
+· 글자 카드를 누르면 <b>이 페이지 아래 플레이어에서 바로 재생</b>되고, 끝나면 같은 권의 다음 영상이 자동으로 이어져요. 위 <b>▶ 78편 전체 이어듣기</b>로 처음부터 죽 들을 수도 있어요.<br>
+· 유튜브 앱으로 열고 싶으면 플레이어의 <b>YouTube에서 열기</b>나 권별 재생목록 버튼을 누르면 돼요.<br>
 · 이 영상들은 유튜브에 <b>'일부 공개'</b>로 올라가 있어서 <b>검색으로는 안 나오고 링크로만</b> 열립니다. 그래서 이 페이지를 즐겨찾기(홈 화면에 추가)해 두고 쓰면 편해요.<br>
 · 영상은 내려받거나 다시 올리지 않고 <b>유튜브 링크로만</b> 봅니다(출판사 저작물).
 </div>
@@ -488,7 +537,307 @@ html.lj-locked body > *:not(#ljLock){visibility:hidden !important}
 </script>
 
 
+<div id="pl" aria-hidden="true">
+  <div class="pl-frame"><div id="plYt"></div></div>
+  <p class="pl-note" id="plNote" hidden></p>
+  <div class="pl-bar">
+    <div class="pl-info"><b id="plTitle">—</b><span id="plSub">—</span></div>
+    <button type="button" class="pl-b" id="plPrev" aria-label="이전 영상">◀</button>
+    <button type="button" class="pl-b pri" id="plPlay" aria-label="일시정지">⏸</button>
+    <button type="button" class="pl-b" id="plNext" aria-label="다음 영상">▶</button>
+    <button type="button" class="pl-b" id="plFold" aria-label="영상 접기">▾</button>
+  </div>
+  <div class="pl-more">
+    <a id="plYtLink" href="#" target="_blank" rel="noopener">▶ YouTube에서 열기</a>
+    <button type="button" id="plHere">📍 현재 위치로</button>
+    <button type="button" id="plCont" class="on">🔁 연속 ON</button>
+    <button type="button" id="plStop" aria-label="정지하고 닫기">✕</button>
+  </div>
+</div>
+
 <button id="ljRelock" type="button" title="화면 잠그기" aria-label="화면 잠그기">🔒</button>
+
+<script>
+/* ══════════ 이어듣기 플레이어 (YouTube IFrame Player API) ══════════ */
+(function () {
+  'use strict';
+  var apiReady = false, player = null, ready = false, cbs = [];
+  var items = [], sections = {}, queue = [], qi = -1, label = '';
+  var shuffleOn = false, continuous = true, errStreak = 0, wd = null;
+  try { shuffleOn = localStorage.getItem('phonics.shuf.v1') === 'on'; } catch (e) {}
+  try { continuous = localStorage.getItem('phonics.cont.v1') !== 'off'; } catch (e) {}
+
+  function $(id) { return document.getElementById(id); }
+  function shuffle(a) {
+    for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a;
+  }
+  function savePrefs() {
+    try {
+      localStorage.setItem('phonics.shuf.v1', shuffleOn ? 'on' : 'off');
+      localStorage.setItem('phonics.cont.v1', continuous ? 'on' : 'off');
+    } catch (e) {}
+  }
+  function note(html) {
+    var p = $('plNote');
+    if (!p) return;
+    if (!html) { p.hidden = true; p.innerHTML = ''; return; }
+    p.hidden = false; p.innerHTML = html;
+  }
+  function setPlayIcon(playing) {
+    var b = $('plPlay');
+    if (b) { b.textContent = playing ? '⏸' : '▶'; b.setAttribute('aria-label', playing ? '일시정지' : '재생'); }
+  }
+
+  /* ── 페이지에 이미 있는 카드에서 영상 목록을 뽑아 쓴다 ── */
+  function labelOf(a) {
+    var t = a.querySelector('.t');
+    if (t) {
+      var ch = a.querySelector('.ch'), nm = a.querySelector('.nm');
+      var grp = a.closest ? a.closest('.lgroup') : null;
+      var g = grp && grp.querySelector('.lhead b') ? grp.querySelector('.lhead b').textContent.trim() : '';
+      var out = [g, ch ? ch.textContent.trim() : '', nm ? nm.textContent.trim() : ''].filter(Boolean).join(' ');
+      return { title: out.replace(/\s+/g, ' ').trim() || '영상', sub: '' };
+    }
+    var st = a.querySelector('.st');
+    if (st) {
+      var b = st.querySelector('b'), sn = st.querySelector('.sn');
+      return { title: b ? b.textContent.trim() : '영상', sub: sn ? sn.textContent.trim() : '' };
+    }
+    var r1 = a.querySelector('.r1');
+    if (r1) {
+      var small = r1.querySelector('small');
+      var main = r1.cloneNode(true);
+      if (small) main.removeChild(main.querySelector('small'));
+      return { title: main.textContent.replace(/\s+/g, ' ').trim(), sub: small ? small.textContent.trim() : '' };
+    }
+    return { title: a.textContent.replace(/\s+/g, ' ').trim().slice(0, 40), sub: '' };
+  }
+  function secName(h) {
+    var t = (h.textContent || '').replace(/\s+/g, ' ').trim();
+    t = t.replace(/\s*\d+편\s*$/, '').replace(/\s*무료 활동지.*$/, '').trim();
+    return t || '목록';
+  }
+  function collect() {
+    var wrap = document.querySelector('.wrap');
+    if (!wrap) return;
+    var h2s = [].slice.call(wrap.querySelectorAll('h2'));
+    h2s.forEach(function (h, hi) {
+      var sid = h.id || (/보너스/.test(h.textContent) ? 'bonus' : ('sec' + hi));
+      if (!h.id) h.id = sid;
+      var list = [], n = h.nextElementSibling;
+      while (n && n.tagName !== 'H2') {
+        var found = [];
+        if (n.matches && n.matches('a[href*="watch?v="]')) found.push(n);
+        if (n.querySelectorAll) found = found.concat([].slice.call(n.querySelectorAll('a[href*="watch?v="]')));
+        found.forEach(function (a) {
+          var m = a.href.match(/[?&]v=([\w-]{11})/);
+          if (!m) return;
+          var info = labelOf(a);
+          var du = a.querySelector('.du');
+          list.push({ vid: m[1], title: info.title, sub: info.sub, dur: du ? du.textContent.trim() : '', sec: sid, el: a });
+        });
+        n = n.nextElementSibling;
+      }
+      if (!list.length) return;
+      list.forEach(function (it, i) { it.idx = i; });
+      sections[sid] = { name: secName(h), items: list };
+      items = items.concat(list);
+    });
+  }
+
+  /* ── 유튜브 플레이어 ── */
+  window.onYouTubeIframeAPIReady = function () { apiReady = true; init(); };
+  function loadYT() {
+    if (apiReady) { init(); return; }
+    if (document.getElementById('ytApi')) return;
+    var sc = document.createElement('script');
+    sc.id = 'ytApi'; sc.src = 'https://www.youtube.com/iframe_api';
+    sc.onerror = function () { note('유튜브 플레이어를 불러오지 못했어요. <b>YouTube에서 열기</b>로 들을 수 있어요.'); };
+    document.head.appendChild(sc);
+  }
+  function init() {
+    if (player || !window.YT || !YT.Player) return;
+    player = new YT.Player('plYt', {
+      host: 'https://www.youtube-nocookie.com',
+      width: '100%', height: '100%',
+      playerVars: { playsinline: 1, rel: 0, modestbranding: 1, enablejsapi: 1, origin: location.origin },
+      events: {
+        onReady: function () {
+          ready = true;
+          var c = cbs; cbs = [];
+          c.forEach(function (f) { try { f(); } catch (e) {} });
+        },
+        onStateChange: onState,
+        onError: onErr
+      }
+    });
+  }
+  function withYT(fn) {
+    if (ready && player) { try { fn(); } catch (e) { note('플레이어 오류: ' + (e && e.message ? e.message : e)); } return; }
+    cbs.push(fn);
+    loadYT();
+  }
+  function cur() { return queue[qi] || null; }
+
+  function playNow() {
+    var it = cur();
+    if (!it) return;
+    errStreak = 0;
+    withYT(function () {
+      clearTimeout(wd);
+      try { player.loadVideoById(it.vid); }
+      catch (e) { note('재생을 시작하지 못했어요. 가운데 <b>▶</b>를 한 번 눌러 주세요.'); return; }
+      setPlayIcon(true);
+      wd = setTimeout(function () {
+        if (!ready || !player || !player.getPlayerState) return;
+        var st = -1;
+        try { st = player.getPlayerState(); } catch (e) { return; }
+        if (st === -1 || st === 5) { note('재생이 멈춰 있어요. 가운데 <b>▶</b>를 한 번 눌러 주세요.'); setPlayIcon(false); }
+      }, 9000);
+    });
+  }
+  function onState(e) {
+    var st = e.data;
+    if (st === 1) { errStreak = 0; setPlayIcon(true); note(''); }
+    else if (st === 2) { setPlayIcon(false); }
+    else if (st === 3) { note(''); }
+    else if (st === 0) {
+      clearTimeout(wd);
+      if (continuous && queue.length > 1) { next(); }
+      else { setPlayIcon(false); note('이 영상이 끝났어요. <b>다음 ▶</b>으로 이어 볼 수 있어요.'); }
+    }
+  }
+  function onErr(e) {
+    var map = {
+      2: '이 영상은 이 화면에서 재생할 수 없어요.',
+      5: '영상 형식 문제로 재생이 안 돼요.',
+      100: '영상이 비공개이거나 삭제됐어요.',
+      101: '올린 사람이 다른 사이트에서의 재생을 막았어요.',
+      150: '올린 사람이 다른 사이트에서의 재생을 막았어요.'
+    };
+    errStreak++;
+    var why = map[e.data] || '이 영상을 재생할 수 없어요.';
+    if (continuous && errStreak <= 5 && queue.length > 1) {
+      note(why + ' 다음 영상으로 넘어갑니다…');
+      setTimeout(function () { if (errStreak <= 5) next(); }, 1500);
+    } else {
+      note(why + ' <b>YouTube에서 열기</b>로 볼 수 있어요.');
+      setPlayIcon(false);
+    }
+  }
+  function render() {
+    var it = cur();
+    if (!it) return;
+    $('pl').classList.add('show');
+    $('pl').setAttribute('aria-hidden', 'false');
+    document.body.classList.add('pl-open');
+    document.body.classList.toggle('pl-video', !$('pl').classList.contains('folded'));
+    $('plTitle').textContent = it.title;
+    $('plSub').textContent = (qi + 1) + ' / ' + queue.length + ' · ' + label;
+    $('plYtLink').href = 'https://www.youtube.com/watch?v=' + it.vid;
+    [].forEach.call(document.querySelectorAll('a.playing'), function (a) { a.classList.remove('playing'); });
+    if (it.el) it.el.classList.add('playing');
+    playNow();
+  }
+  function startList(list, startIt, lab) {
+    if (!list || !list.length) return;
+    var q = list.slice(), pos = startIt ? q.indexOf(startIt) : 0;
+    if (pos < 0) pos = 0;
+    if (shuffleOn && q.length > 1) {
+      var first = q[pos];
+      q = shuffle(q.filter(function (x) { return x !== first; }));
+      q.unshift(first); pos = 0;
+    }
+    queue = q; qi = pos; label = lab;
+    render();
+  }
+  function next() { if (!queue.length) return; qi = (qi + 1) % queue.length; errStreak = 0; render(); }
+  function prev() { if (!queue.length) return; qi = (qi - 1 + queue.length) % queue.length; errStreak = 0; render(); }
+  function stop() {
+    try { if (ready && player && player.stopVideo) player.stopVideo(); } catch (e) {}
+    clearTimeout(wd);
+    queue = []; qi = -1;
+    $('pl').classList.remove('show');
+    $('pl').setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('pl-open', 'pl-video');
+    [].forEach.call(document.querySelectorAll('a.playing'), function (a) { a.classList.remove('playing'); });
+    note('');
+  }
+  function togglePlay() {
+    if (!queue.length) return;
+    if (!ready) { playNow(); return; }
+    var st = -1;
+    try { st = player.getPlayerState(); } catch (e) {}
+    if (st === 1) { try { player.pauseVideo(); } catch (e) {} setPlayIcon(false); }
+    else if (st === 0) { playNow(); }
+    else { try { player.playVideo(); } catch (e) { playNow(); } setPlayIcon(true); }
+  }
+  function paintToggles() {
+    var c = $('plCont');
+    if (c) { c.textContent = continuous ? '🔁 연속 ON' : '➡️ 연속 OFF'; c.classList.toggle('on', continuous); }
+    var s = $('shufBtn');
+    if (s) { s.classList.toggle('on', shuffleOn); }
+  }
+
+  /* ── 이벤트 ── */
+  collect();
+  paintToggles();
+
+  document.addEventListener('click', function (ev) {
+    var a = ev.target.closest ? ev.target.closest('a[href*="watch?v="]') : null;
+    if (!a || (a.closest && a.closest('#pl'))) return;
+    if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey || ev.button) return;
+    var it = null;
+    for (var i = 0; i < items.length; i++) { if (items[i].el === a) { it = items[i]; break; } }
+    if (!it) return;
+    ev.preventDefault();
+    var list = it.sec === 'all' ? items : (sections[it.sec] ? sections[it.sec].items : items);
+    var lab = it.sec === 'all' ? ('전체 ' + items.length + '편')
+      : (sections[it.sec].name + ' ' + sections[it.sec].items.length + '편');
+    startList(list, it, lab);
+  });
+
+  [].forEach.call(document.querySelectorAll('.pbar [data-q]'), function (b) {
+    b.addEventListener('click', function () {
+      var sec = b.getAttribute('data-q');
+      if (sec === 'all') { startList(items, items[0], '전체 ' + items.length + '편'); return; }
+      var s0 = sections[sec];
+      if (!s0) return;
+      startList(s0.items, s0.items[0], s0.name + ' ' + s0.items.length + '편');
+    });
+  });
+  $('shufBtn').addEventListener('click', function () {
+    shuffleOn = !shuffleOn; savePrefs(); paintToggles();
+    if (queue.length > 1) {
+      var it = cur();
+      var rest = shuffle(queue.filter(function (x) { return x !== it; }));
+      if (shuffleOn) { queue = [it].concat(rest); qi = 0; }
+      render();
+    }
+  });
+  $('plPrev').addEventListener('click', prev);
+  $('plNext').addEventListener('click', next);
+  $('plPlay').addEventListener('click', togglePlay);
+  $('plStop').addEventListener('click', stop);
+  $('plFold').addEventListener('click', function () {
+    var f = $('pl').classList.toggle('folded');
+    document.body.classList.toggle('pl-video', !f);
+    $('plFold').textContent = f ? '▴' : '▾';
+    $('plFold').setAttribute('aria-label', f ? '영상 펼치기' : '영상 접기');
+  });
+  $('plCont').addEventListener('click', function () {
+    continuous = !continuous; savePrefs(); paintToggles();
+  });
+  $('plHere').addEventListener('click', function () {
+    var it = cur();
+    if (!it || !it.el) return;
+    it.el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  });
+  loadYT();
+})();
+</script>
+
 <script>
 (function () {
   var b = document.getElementById('ljRelock');
