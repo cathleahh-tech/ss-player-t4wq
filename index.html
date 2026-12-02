@@ -553,7 +553,7 @@ function render() {
 /* ══════════ 이어듣기 플레이어 (YouTube IFrame Player API) ══════════ */
 let ytPlayer = null, ytReady = false, apiReady = false, wantVideo = null;
 let queue = [], origQueue = [], qi = -1, queueLabel = '';
-let continuous = true, shuffleOn = false, errStreak = 0, watchdogTimer = null;
+let continuous = true, shuffleOn = false, errStreak = 0, watchdogTimer = null, retryTimer = null;
 try { continuous = localStorage.getItem('sss90.cont.v1') !== 'off'; } catch (e) {}
 try { shuffleOn = localStorage.getItem('sss90.shuf.v1') === 'on'; } catch (e) {}
 
@@ -619,14 +619,27 @@ function onYTReady() {
   setPauseIcon('⏸');
   startWatchdog();
 }
+function isStalled() {
+  if (!ytReady || !ytPlayer || !ytPlayer.getPlayerState) return false;
+  let st = -1;
+  try { st = ytPlayer.getPlayerState(); } catch (e) { return false; }
+  return st === -1 || st === 5 || st === 0;
+}
 function startWatchdog() {
   clearTimeout(watchdogTimer);
+  clearTimeout(retryTimer);
+  retryTimer = setTimeout(function () {
+    if (isStalled()) { try { ytPlayer.playVideo(); } catch (e) {} }
+  }, 2200);
   watchdogTimer = setTimeout(function () {
-    if (!ytReady || !ytPlayer || !ytPlayer.getPlayerState) return;
-    let st = -1;
-    try { st = ytPlayer.getPlayerState(); } catch (e) { return; }
-    if (st === -1 || st === 5) { msg('재생이 멈춰 있어요. 가운데 <b>▶</b> 버튼을 한 번 눌러 주세요.'); setPauseIcon('▶'); }
-  }, 9000);
+    if (!isStalled()) return;
+    try { ytPlayer.playVideo(); } catch (e) {}
+    setTimeout(function () {
+      if (!isStalled()) return;
+      msg('자동 재생이 브라우저에서 막혔어요. 가운데 <b>▶</b> 버튼을 한 번만 눌러 주세요. 그다음 곡부터는 이어서 재생돼요.');
+      setPauseIcon('▶');
+    }, 1500);
+  }, 7000);
 }
 
 function playCurrent() {

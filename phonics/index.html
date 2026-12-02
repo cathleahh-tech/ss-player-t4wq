@@ -563,7 +563,7 @@ html.lj-locked body > *:not(#ljLock){visibility:hidden !important}
   'use strict';
   var apiReady = false, player = null, ready = false, wantVideo = null;
   var items = [], sections = {}, queue = [], qi = -1, label = '';
-  var shuffleOn = false, continuous = true, errStreak = 0, wd = null;
+  var shuffleOn = false, continuous = true, errStreak = 0, wd = null, rt = null;
   try { shuffleOn = localStorage.getItem('phonics.shuf.v1') === 'on'; } catch (e) {}
   try { continuous = localStorage.getItem('phonics.cont.v1') !== 'off'; } catch (e) {}
 
@@ -678,14 +678,27 @@ html.lj-locked body > *:not(#ljLock){visibility:hidden !important}
     setPlayIcon(true);
     startWatchdog();
   }
+  function isStalled() {
+    if (!ready || !player || !player.getPlayerState) return false;
+    var st = -1;
+    try { st = player.getPlayerState(); } catch (e) { return false; }
+    return st === -1 || st === 5 || st === 0;
+  }
   function startWatchdog() {
     clearTimeout(wd);
+    clearTimeout(rt);
+    rt = setTimeout(function () {
+      if (isStalled()) { try { player.playVideo(); } catch (e) {} }
+    }, 2200);
     wd = setTimeout(function () {
-      if (!ready || !player || !player.getPlayerState) return;
-      var st = -1;
-      try { st = player.getPlayerState(); } catch (e) { return; }
-      if (st === -1 || st === 5) { note('재생이 멈춰 있어요. 가운데 <b>▶</b>를 한 번 눌러 주세요.'); setPlayIcon(false); }
-    }, 9000);
+      if (!isStalled()) return;
+      try { player.playVideo(); } catch (e) {}
+      setTimeout(function () {
+        if (!isStalled()) return;
+        note('자동 재생이 브라우저에서 막혔어요. 가운데 <b>▶</b>를 한 번만 눌러 주세요. 그다음 영상부터는 이어서 재생돼요.');
+        setPlayIcon(false);
+      }, 1500);
+    }, 7000);
   }
   function cur() { return queue[qi] || null; }
 
