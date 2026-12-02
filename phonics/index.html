@@ -561,7 +561,7 @@ html.lj-locked body > *:not(#ljLock){visibility:hidden !important}
 /* ══════════ 이어듣기 플레이어 (YouTube IFrame Player API) ══════════ */
 (function () {
   'use strict';
-  var apiReady = false, player = null, ready = false, cbs = [];
+  var apiReady = false, player = null, ready = false, wantVideo = null;
   var items = [], sections = {}, queue = [], qi = -1, label = '';
   var shuffleOn = false, continuous = true, errStreak = 0, wd = null;
   try { shuffleOn = localStorage.getItem('phonics.shuf.v1') === 'on'; } catch (e) {}
@@ -649,34 +649,43 @@ html.lj-locked body > *:not(#ljLock){visibility:hidden !important}
   /* ── 유튜브 플레이어 ── */
   window.onYouTubeIframeAPIReady = function () { apiReady = true; init(); };
   function loadYT() {
-    if (apiReady) { init(); return; }
+    if (apiReady) { createPlayer(wantVideo); return; }
     if (document.getElementById('ytApi')) return;
     var sc = document.createElement('script');
     sc.id = 'ytApi'; sc.src = 'https://www.youtube.com/iframe_api';
     sc.onerror = function () { note('유튜브 플레이어를 불러오지 못했어요. <b>YouTube에서 열기</b>로 들을 수 있어요.'); };
     document.head.appendChild(sc);
   }
-  function init() {
+  function createPlayer(vid) {
     if (player || !window.YT || !YT.Player) return;
     player = new YT.Player('plYt', {
+      videoId: vid || undefined,
       host: 'https://www.youtube-nocookie.com',
       width: '100%', height: '100%',
-      playerVars: { playsinline: 1, rel: 0, modestbranding: 1, enablejsapi: 1, origin: location.origin },
-      events: {
-        onReady: function () {
-          ready = true;
-          var c = cbs; cbs = [];
-          c.forEach(function (f) { try { f(); } catch (e) {} });
-        },
-        onStateChange: onState,
-        onError: onErr
-      }
+      playerVars: { autoplay: 1, playsinline: 1, rel: 0, modestbranding: 1, enablejsapi: 1, origin: location.origin },
+      events: { onReady: onReady, onStateChange: onState, onError: onErr }
     });
+    setPlayIcon(true);
+    startWatchdog();
   }
-  function withYT(fn) {
-    if (ready && player) { try { fn(); } catch (e) { note('플레이어 오류: ' + (e && e.message ? e.message : e)); } return; }
-    cbs.push(fn);
-    loadYT();
+  function onReady() {
+    ready = true;
+    var now = '';
+    try { var d = player.getVideoData(); now = (d && d.video_id) || ''; } catch (e) {}
+    if (wantVideo && now !== wantVideo) {
+      try { player.loadVideoById(wantVideo); } catch (e) {}
+    }
+    setPlayIcon(true);
+    startWatchdog();
+  }
+  function startWatchdog() {
+    clearTimeout(wd);
+    wd = setTimeout(function () {
+      if (!ready || !player || !player.getPlayerState) return;
+      var st = -1;
+      try { st = player.getPlayerState(); } catch (e) { return; }
+      if (st === -1 || st === 5) { note('재생이 멈춰 있어요. 가운데 <b>▶</b>를 한 번 눌러 주세요.'); setPlayIcon(false); }
+    }, 9000);
   }
   function cur() { return queue[qi] || null; }
 
@@ -684,18 +693,19 @@ html.lj-locked body > *:not(#ljLock){visibility:hidden !important}
     var it = cur();
     if (!it) return;
     errStreak = 0;
-    withYT(function () {
-      clearTimeout(wd);
-      try { player.loadVideoById(it.vid); }
+    wantVideo = it.vid;
+    if (ready && player) {
+      try { player.loadVideoById(wantVideo); }
       catch (e) { note('재생을 시작하지 못했어요. 가운데 <b>▶</b>를 한 번 눌러 주세요.'); return; }
       setPlayIcon(true);
-      wd = setTimeout(function () {
-        if (!ready || !player || !player.getPlayerState) return;
-        var st = -1;
-        try { st = player.getPlayerState(); } catch (e) { return; }
-        if (st === -1 || st === 5) { note('재생이 멈춰 있어요. 가운데 <b>▶</b>를 한 번 눌러 주세요.'); setPlayIcon(false); }
-      }, 9000);
-    });
+      startWatchdog();
+    } else if (player) {
+      /* 만드는 중 — onReady에서 이어서 재생 */
+    } else if (apiReady) {
+      createPlayer(wantVideo);
+    } else {
+      loadYT();
+    }
   }
   function onState(e) {
     var st = e.data;
