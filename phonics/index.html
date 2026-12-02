@@ -824,7 +824,11 @@ html.lj-locked body > *:not(#ljLock){visibility:hidden !important}
   [].forEach.call(document.querySelectorAll('.pbar [data-q]'), function (b) {
     b.addEventListener('click', function () {
       var sec = b.getAttribute('data-q');
-      if (sec === 'all') { startList(items, items[0], '전체 ' + items.length + '편'); return; }
+      if (sec === 'all') {
+        var b78 = items.filter(function (it) { return it.sec !== 'bonus'; });
+        startList(b78, b78[0], '전체 ' + b78.length + '편');
+        return;
+      }
       var s0 = sections[sec];
       if (!s0) return;
       startList(s0.items, s0.items[0], s0.name + ' ' + s0.items.length + '편');
