@@ -856,6 +856,8 @@ html.lj-locked body > *:not(#ljLock){visibility:hidden !important}
   $('plCont').addEventListener('click', function () {
     continuous = !continuous; savePrefs(); paintToggles();
   });
+  var rlBtn = document.getElementById('ljRelock');
+  if (rlBtn) rlBtn.addEventListener('click', stop);
   $('plHere').addEventListener('click', function () {
     var it = cur();
     if (!it || !it.el) return;

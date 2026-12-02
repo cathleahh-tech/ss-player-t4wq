@@ -933,6 +933,7 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && el('sheet').classList.contains('open')) foldSheet();
 });
 
+el('relock').addEventListener('click', stopAll);
 el('relock').addEventListener('click', window.SS_LOCK.relock);
 
 paintToggles();
