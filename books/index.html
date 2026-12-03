@@ -102,6 +102,22 @@
   .bigblock h3 { margin:0 0 6px; font-size:14px; }
   .bigblock p { margin:4px 0; font-size:12.5px; color:#4a4a4f; }
   .bigblock a { color:#14795c; font-weight:700; text-decoration:none; }
+  .edu { background:#fff; border:1px solid var(--line); border-radius:12px; padding:13px 14px; margin-bottom:8px; }
+  .edu h3 { margin:0 0 6px; font-size:14px; }
+  .edu h3 .wsn { font-weight:600; }
+  .edu p { margin:4px 0; font-size:12.5px; color:#4a4a4f; }
+  .edu a { color:#14795c; font-weight:700; text-decoration:none; }
+  .edunit { display:flex; flex-wrap:wrap; gap:5px; margin:8px 0 2px; }
+  .edunit a { display:inline-block; font-size:11.5px; font-weight:700; padding:4px 8px; border-radius:6px; text-decoration:none; }
+  .edunit a.pdf { background:#e6f4ee; color:#14795c; border:1px solid #bfe3d3; }
+  .edunit a.aud { background:#fff2d9; color:#8a4b00; border:1px solid #f2dcb6; }
+  .edunit a.ani { background:#f0f0f4; color:#55555a; border:1px solid #e3e3e8; }
+  details.edu { margin:8px 0 2px; background:#fafcfb; border:1px solid #eef2f0; padding:7px 10px 9px; }
+  details.edu summary { cursor:pointer; font-size:12.5px; font-weight:800; color:#14795c; padding:3px 0; }
+  .edlist { list-style:none; margin:6px 0 0; padding:0; font-size:12.5px; }
+  .edlist li { padding:6px 0; border-top:1px dashed #eee; color:#4a4a4f; }
+  .edlist li:first-child { border-top:0; }
+  .edlist b { color:var(--ink); }
   .hidden { display:none !important; }
   .empty { display:none; padding:24px 8px; text-align:center; color:var(--sub); font-size:13px; }
   @media print {
@@ -261,7 +277,7 @@ html.lj-locked body > *:not(#ljLock){visibility:hidden !important}
 <header>
   <div class="wrap">
     <h1>📚 유책꽃 영어 원서 136권</h1>
-    <p>영유아 첫 원서 읽기 순서 · 레벨 3단계 + 주제별 · 픽토리 그림책+CD 23종 포함</p>
+    <p>영유아 첫 원서 읽기 순서 · 레벨 3단계 + 주제별 · 픽토리 그림책+CD 23종 포함 · 🎓 교육청·효린파파 무료 자료실</p>
   </div>
 </header>
 
@@ -314,6 +330,73 @@ html.lj-locked body > *:not(#ljLock){visibility:hidden !important}
     <p>· <b>The Very Hungry Caterpillar</b> — <a href="https://eric-carle.com/wp-content/uploads/2019/08/coloringsheet.jpg" target="_blank" rel="noopener">색칠 도안(JPG)</a></p>
     <p>· <b>The Very Busy Spider</b> — <a href="https://eric-carle.com/wp-content/uploads/2019/08/verybusyspider-color.jpg" target="_blank" rel="noopener">색칠 도안(JPG)</a> · <a href="https://eric-carle.com/wp-content/uploads/2019/11/complete-the-web-activity.pdf" target="_blank" rel="noopener">거미줄 그리기(PDF)</a></p>
     <p>· <b>그 밖의 에릭 칼 책</b>(Today Is Monday · From Head to Toe · The Mixed-Up Chameleon · Have You Seen My Cat?)은 책별 자료가 따로 없어서 <a href="https://eric-carle.com/resources/downloads-and-activities/" target="_blank" rel="noopener">공식 다운로드·활동지 페이지</a>에서 골라 쓰면 됩니다.</p>
+  </div>
+
+  <h2 id="free-edu" style="margin-top:22px"><span class="badge s1">🎓</span> 교육청·효린파파 무료 책육아 자료실</h2>
+  <p class="desc">돈 안 들고(무료 회원까지) 바로 쓸 수 있는 것만 모았어요. <b>지금(4세·영상 노출 전)</b>은 English Waves → EBSe 펀리딩은 음원만 → i-누리 활동자료 순서가 맞습니다.</p>
+
+  <div class="edu">
+    <h3>🚉 부산 English Waves LEVEL 1 「Boogi Station」 <span class="wsn">· 4~6세 · 완전 무료</span></h3>
+    <p>부산시가 만든 부산형 영유아 영어 교재. <b>스토리북 8권 + 워크북 8권 = 16권</b>과 유닛별 <b>Story·Words 음원</b>, 애니메이션을 시민 누구나 무료로 받을 수 있어요. 부산 명소와 캐릭터 '부기'가 나오고 핀란드식 CLIL(내용중심)로 설계됐어요.</p>
+    <p>· 유닛 하나를 받으면 <b>스토리북 PDF + 워크북 PDF</b>가 함께 들어 있어요. 음원 zip에는 Story·Words 오디오가 같이 있습니다. 로그인 없이 바로 받아져요.</p>
+    <details class="edu">
+      <summary>▶ 유닛 1~8 PDF·음원 바로 받기 (펼치기)</summary>
+      <div class="edunit">
+        <a class="pdf" href="https://www.busan.go.kr/resource/englishbusan/file/BoogiStation_Unit1_PDF.zip" target="_blank" rel="noopener">U1 교재 PDF</a>
+        <a class="aud" href="https://www.busan.go.kr/resource/englishbusan/file/Boogi%20Station_Unit1_Audio.zip" target="_blank" rel="noopener">U1 음원</a>
+        <a class="ani" href="https://project.semicolons.link/Unity/GlobalVillage/BoogiStation_Unit_1/" target="_blank" rel="noopener">U1 애니</a>
+        <a class="pdf" href="https://www.busan.go.kr/resource/englishbusan/file/BoogiStation_Unit2_PDF.zip" target="_blank" rel="noopener">U2 교재 PDF</a>
+        <a class="aud" href="https://www.busan.go.kr/resource/englishbusan/file/Boogi%20Station_Unit2_Audio.zip" target="_blank" rel="noopener">U2 음원</a>
+        <a class="ani" href="https://project.semicolons.link/Unity/GlobalVillage/BoogiStation_Unit_2/" target="_blank" rel="noopener">U2 애니</a>
+        <a class="pdf" href="https://www.busan.go.kr/resource/englishbusan/file/BoogiStation_Unit3_PDF.zip" target="_blank" rel="noopener">U3 교재 PDF</a>
+        <a class="aud" href="https://www.busan.go.kr/resource/englishbusan/file/Boogi%20Station_Unit3_Audio.zip" target="_blank" rel="noopener">U3 음원</a>
+        <a class="ani" href="https://project.semicolons.link/Unity/GlobalVillage/BoogiStation_Unit_3/" target="_blank" rel="noopener">U3 애니</a>
+        <a class="pdf" href="https://www.busan.go.kr/resource/englishbusan/file/BoogiStation_Unit4_PDF.zip" target="_blank" rel="noopener">U4 교재 PDF</a>
+        <a class="aud" href="https://www.busan.go.kr/resource/englishbusan/file/Boogi%20Station_Unit4_Audio.zip" target="_blank" rel="noopener">U4 음원</a>
+        <a class="ani" href="https://project.semicolons.link/Unity/GlobalVillage/BoogiStation_Unit_4/" target="_blank" rel="noopener">U4 애니</a>
+        <a class="pdf" href="https://www.busan.go.kr/resource/englishbusan/file/BoogiStation_Unit5_PDF.zip" target="_blank" rel="noopener">U5 교재 PDF</a>
+        <a class="aud" href="https://www.busan.go.kr/resource/englishbusan/file/Boogi%20Station_Unit5_Audio.zip" target="_blank" rel="noopener">U5 음원</a>
+        <a class="ani" href="https://project.semicolons.link/Unity/GlobalVillage/BoogiStation_Unit_5/" target="_blank" rel="noopener">U5 애니</a>
+        <a class="pdf" href="https://www.busan.go.kr/resource/englishbusan/file/BoogiStation_Unit6_PDF.zip" target="_blank" rel="noopener">U6 교재 PDF</a>
+        <a class="aud" href="https://www.busan.go.kr/resource/englishbusan/file/Boogi%20Station_Unit6_Audio.zip" target="_blank" rel="noopener">U6 음원</a>
+        <a class="ani" href="https://project.semicolons.link/Unity/GlobalVillage/BoogiStation_Unit_6/" target="_blank" rel="noopener">U6 애니</a>
+        <a class="pdf" href="https://www.busan.go.kr/resource/englishbusan/file/BoogiStation_Unit7_PDF.zip" target="_blank" rel="noopener">U7 교재 PDF</a>
+        <a class="aud" href="https://www.busan.go.kr/resource/englishbusan/file/Boogi%20Station_Unit7_Audio.zip" target="_blank" rel="noopener">U7 음원</a>
+        <a class="ani" href="https://project.semicolons.link/Unity/GlobalVillage/BoogiStation_Unit_7/" target="_blank" rel="noopener">U7 애니</a>
+        <a class="pdf" href="https://www.busan.go.kr/resource/englishbusan/file/BoogiStation_Unit8_PDF.zip" target="_blank" rel="noopener">U8 교재 PDF</a>
+        <a class="aud" href="https://www.busan.go.kr/resource/englishbusan/file/Boogi%20Station_Unit8_Audio.zip" target="_blank" rel="noopener">U8 음원</a>
+        <a class="ani" href="https://project.semicolons.link/Unity/GlobalVillage/BoogiStation_Unit_8/" target="_blank" rel="noopener">U8 애니</a>
+      </div>
+    </details>
+    <p>· <b>쓰는 법</b>: PDF를 A4 양면으로 출력해 스프링 제본하면 진짜 그림책이 돼요. 지금은 <b>Story 음원만</b> 폰 스피커로 틀고 엄마가 장을 넘기면 화면 노출 0. 워크북은 6~7세에 쓰면 됩니다. 애니메이션은 영상 단계가 되면.</p>
+    <p>· 이용 조건: <b>출처 표시 + 상업적 이용 금지 + 변경 금지</b>(집에서 쓰는 건 자유).</p>
+    <p>· <a href="https://www.busan.go.kr/englishbusan/" target="_blank" rel="noopener">→ English Waves 전체 페이지</a> (LEVEL 2 Roo Station · 가정편/교실편 지도법 강의 영상 포함)</p>
+  </div>
+
+  <div class="edu">
+    <h3>📺 EBSe 펀리딩 <span class="wsn">· 효린파파(성기홍) 진행 · 레벨 1~9</span></h3>
+    <p>EBS English의 무료 영어 그림책 도서관. 레벨 1~9 <b>e-book + 원어민 오디오 + 워크북(Worksheet) PDF</b>를 무료 회원으로 써요. 효린파파가 진행하는 '따라만 오세요 펀리딩' 방송도 다시보기 무료(평일 08:40 본방 · 19:20 재방).</p>
+    <p>· <a href="https://www.ebse.co.kr/apps/fun/funIntro.do" target="_blank" rel="noopener">펀리딩 도서관</a> · <a href="https://www.ebse.co.kr/apps/funReading/todaysFun.do" target="_blank" rel="noopener">오늘의 펀리딩</a> · <a href="https://home.ebse.co.kr/funreading2/main" target="_blank" rel="noopener">따라만 오세요 펀리딩 다시보기</a></p>
+    <p>· 지금은 <b>오디오만</b> 들려주고 화면은 엄마가 보세요. 일부 콘텐츠는 로그인이 필요할 수 있어요.</p>
+    <p>· 효린파파 유튜브 <a href="https://www.youtube.com/@hyorinpapa" target="_blank" rel="noopener">@hyorinpapa</a> — 영어 노출법·원서 읽기 로드맵 강의가 전부 무료(부모 공부용).</p>
+  </div>
+
+  <div class="edu">
+    <h3>🏫 교육청·공공 무료 자료 <span class="wsn">· 한 줄 요약</span></h3>
+    <ul class="edlist">
+      <li><b>i-누리</b>(누리과정 포털, 3~5세) — 학부모 포털 자료실의 그림책 놀이·활동자료 PDF, '디지털 첫 노출 시기와 방법' 부모교육 자료. <a href="https://i-nuri.go.kr" target="_blank" rel="noopener">i-nuri.go.kr</a></li>
+      <li><b>서울ABC</b>(서울시교육청) — 알파벳 첫걸음 워크북·지도서 PDF. 공식 대상은 초3이지만 5~6세 알파벳 놀이로 앞당겨 쓰기 좋아요. <a href="https://buseo.sen.go.kr" target="_blank" rel="noopener">buseo.sen.go.kr</a>에서 '서울ABC' 검색</li>
+      <li><b>서울파닉스</b> — 알파벳·CVC·Magic e·이중자음 4파트 PDF(원어민 발화 영상 QR 포함). <b>다운로드 비밀번호 2024</b> <a href="https://buseo.sen.go.kr/buseo/bu28/user/bbs/BD_selectBbs.do?q_bbsDocNo=20240326183235798&amp;q_bbsSn=1454" target="_blank" rel="noopener">자료 페이지</a></li>
+      <li><b>서울구구단 · 15분 파닉스</b> — 초1~2 수리 익힘자료, 하루 15분 파닉스 워크북 PDF. buseo.sen.go.kr에서 이름으로 검색</li>
+      <li><b>국립어린이청소년도서관 다국어 동화</b> — 그림책 358종 548편을 6~9개 언어 동화구연 영상 + 독후활동자료로. 영상이라 지금은 보류, 나중에 영어·중국어 소리 노출용. <a href="https://www.nlcy.go.kr" target="_blank" rel="noopener">nlcy.go.kr</a> → 자료검색 → 독서도움자료 (옛 주소 storytelling.nlcy.go.kr는 접속 안 됨)</li>
+      <li><b>경기초등온배움교실</b> — 초1~6 학년·학기·과목별 학습지 PDF(크롬에서 열기). <a href="https://sites.google.com/ssem.re.kr/on-learning-class" target="_blank" rel="noopener">바로가기</a></li>
+      <li><b>EBS 키즈(애니키즈)</b> — '한글용사 아이야'·'딩동댕 유치원' 무료 다시보기(광고 없음). 영상 단계 되면 1순위. <a href="https://anikids.ebs.co.kr" target="_blank" rel="noopener">anikids.ebs.co.kr</a></li>
+      <li><b>한글 또박또박</b> — 한글 해득 3~5분 진단 + 수준별 학습지 출력. 원래 학교·교사용이라 개인 가입은 확인 못 했어요(초1 되면 학교에서 검사). <a href="https://ihangeul.kr" target="_blank" rel="noopener">ihangeul.kr</a></li>
+      <li><b>부산 들락날락 '영어랑 놀자'</b> — 4~7세 원어민 놀이 영어 40분, 참가비 무료·교재 제공. 단 <b>부산 거주</b> 유아 대상이라 김해 거주면 자격을 먼저 확인해야 해요. <a href="https://www.busan.go.kr/bschild" target="_blank" rel="noopener">들락날락 통합플랫폼</a></li>
+      <li><b>BeFM 90.5 'All-Star English'</b> — 평일 18:08~20:00. 라디오라 화면 없이 영어 듣기 좋아요(유튜브 '부산영어방송' 동시송출)</li>
+      <li><b>김해어린이영어도서관</b>(장유다누림센터 3층) — 토요 원어민 프로그램 '영어로 놀자'·'Story Adventure'(4~7세 유아+보호자, 무료) + 원서 대출. <a href="https://www.gimhae.go.kr/yes/main.web" target="_blank" rel="noopener">김해시 공공예약포털</a></li>
+    </ul>
+    <p style="margin-top:8px">· 사이트별 무료 범위·활용 팁을 더 자세히 보려면 피클에게 <b>"무료 책육아 자료"</b>라고 물어보세요.</p>
   </div>
 
   <div class="starter">
