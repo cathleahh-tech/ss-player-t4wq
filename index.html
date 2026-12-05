@@ -397,7 +397,7 @@ window.SS_LOCK = (function () {
       <button id="closeSheet" aria-label="플레이어 닫기">✕</button>
     </div>
     <div class="frame"><div id="yt" title="유튜브 플레이어"></div></div>
-    <p class="hint" id="pHint">영상이 끝나면 다음 곡이 자동으로 이어져요. 재생이 안 되면 아래 <b>YouTube에서 열기</b>를 눌러 주세요.</p>
+    <p class="hint" id="pHint">영상이 끝나면 다음 곡이 자동으로 이어져요. 곡이 바뀔 때 유튜브 광고가 먼저 나올 수 있어요. 재생이 안 되면 영상 가운데 <b>▶</b>를 한 번 눌러 주세요.</p>
     <p class="pmsg" id="pMsg" role="status" hidden></p>
     <a id="wsLink" class="sheet-ws" href="#" target="_blank" rel="noopener" hidden></a>
     <div class="controls">
@@ -550,10 +550,20 @@ function render() {
   paintBar();
 }
 
-/* ══════════ 이어듣기 플레이어 (YouTube IFrame Player API) ══════════ */
+/* ══════════ 이어듣기 플레이어 (YouTube IFrame Player API) ══════════
+   원칙: onReady·onStateChange 이벤트만 믿지 않는다.
+   · 0.7초마다 플레이어 상태를 직접 읽어(tick) 다음 곡으로 넘긴다.
+   · 로드가 씹히면 다시 걸고, 광고·버퍼링 중에는 건드리지 않는다.
+   · 모바일에서 자동재생이 막히면 안내를 띄우고 한 번의 탭으로 이어지게 한다. */
 let ytPlayer = null, ytReady = false, apiReady = false, wantVideo = null;
+let playerMadeAt = 0, everPlayed = false;
 let queue = [], origQueue = [], qi = -1, queueLabel = '';
-let continuous = true, shuffleOn = false, errStreak = 0, watchdogTimer = null, retryTimer = null;
+let continuous = true, shuffleOn = false, errStreak = 0;
+let tickTimer = null, lastT = -1, lastProgressAt = 0, wasPlaying = false;
+let wantAt = 0, loadTries = 0, lastLoadAt = 0, playTries = 0, lastPlayAt = 0;
+let endPending = false, hintAt = 0, wakeLock = null;
+const SONG_BY_YT = {};
+SONGS.forEach(function (s) { if (s.youtubeId) SONG_BY_YT[s.youtubeId] = s; });
 try { continuous = localStorage.getItem('sss90.cont.v1') !== 'off'; } catch (e) {}
 try { shuffleOn = localStorage.getItem('sss90.shuf.v1') === 'on'; } catch (e) {}
 
@@ -580,11 +590,27 @@ function setPauseIcon(txt) {
   if (b) { b.textContent = playing ? '⏸ 일시정지' : '▶ 재생'; b.setAttribute('aria-label', playing ? '일시정지' : '재생'); }
   if (m) { m.textContent = playing ? '⏸' : '▶'; m.setAttribute('aria-label', playing ? '일시정지' : '재생'); }
 }
-function syncPauseIcon() {
-  let st = 0;
-  try { if (ytReady && ytPlayer && ytPlayer.getPlayerState) st = ytPlayer.getPlayerState(); } catch (e) {}
-  setPauseIcon(st === 1 ? '⏸' : '▶');
+
+/* 플레이어에서 값 읽기 — 어떤 이유로 실패해도 페이지가 멈추지 않게 */
+function playerOk() { try { return !!(ytPlayer && typeof ytPlayer.loadVideoById === 'function'); } catch (e) { return false; } }
+function pstate() { try { return ytPlayer.getPlayerState(); } catch (e) { return -9; } }
+function pvid() { try { const d = ytPlayer.getVideoData(); return (d && d.video_id) || ''; } catch (e) { return ''; } }
+function ptime() { try { return ytPlayer.getCurrentTime() || 0; } catch (e) { return -1; } }
+function pdur() { try { return ytPlayer.getDuration() || 0; } catch (e) { return 0; } }
+function syncPauseIcon() { setPauseIcon(pstate() === 1 ? '⏸' : '▶'); }
+
+/* 화면 꺼짐 방지 — 재생 중일 때만 (지원 기기에서만 동작) */
+function keepAwake() {
+  try {
+    if (!navigator.wakeLock || document.visibilityState !== 'visible') return;
+    if (wakeLock) return;
+    navigator.wakeLock.request('screen').then(function (w) {
+      wakeLock = w;
+      w.addEventListener('release', function () { wakeLock = null; });
+    }).catch(function () {});
+  } catch (e) {}
 }
+function releaseAwake() { try { if (wakeLock) wakeLock.release(); } catch (e) {} wakeLock = null; }
 
 function loadYT() {
   if (apiReady) { createPlayer(wantVideo); return; }
@@ -597,64 +623,148 @@ function loadYT() {
 }
 window.onYouTubeIframeAPIReady = function () { apiReady = true; if (wantVideo) createPlayer(wantVideo); };
 
+function playerTarget() {
+  const frame = document.querySelector('.sheet-inner .frame');
+  let d = document.getElementById('yt');
+  if (!d && frame) {
+    d = document.createElement('div');
+    d.id = 'yt';
+    d.title = '유튜브 플레이어';
+    frame.appendChild(d);
+  }
+  return d || 'yt';
+}
 function createPlayer(vid) {
-  if (ytPlayer || !window.YT || !YT.Player) return;
-  ytPlayer = new YT.Player('yt', {
+  if (!window.YT || !YT.Player) return;
+  if (playerOk()) return;
+  ytPlayer = new YT.Player(playerTarget(), {
     videoId: vid || undefined,
     host: 'https://www.youtube-nocookie.com',
     width: '100%', height: '100%',
-    playerVars: { autoplay: 1, playsinline: 1, rel: 0, modestbranding: 1, enablejsapi: 1, origin: location.origin },
-    events: { onReady: onYTReady, onStateChange: onYTState, onError: onYTError }
+    playerVars: { autoplay: 1, playsinline: 1, rel: 0, modestbranding: 1, enablejsapi: 1, origin: location.origin, hl: 'ko' },
+    events: {
+      onReady: function () { ytReady = true; playerMadeAt = playerMadeAt || Date.now(); startTicker(); },
+      onStateChange: onYTState,
+      onError: onYTError
+    }
   });
+  playerMadeAt = Date.now();
   setPauseIcon('⏸');
-  startWatchdog();
+  startTicker();
 }
-function onYTReady() {
-  ytReady = true;
-  let now = '';
-  try { const d = ytPlayer.getVideoData(); now = (d && d.video_id) || ''; } catch (e) {}
-  if (wantVideo && now !== wantVideo) {
-    try { ytPlayer.loadVideoById(wantVideo); } catch (e) {}
+function recreatePlayer(vid) {
+  try { if (ytPlayer && ytPlayer.destroy) ytPlayer.destroy(); } catch (e) {}
+  ytPlayer = null; ytReady = false;
+  try { document.getElementById('yt').title = '유튜브 플레이어'; } catch (e) {}
+  createPlayer(vid);
+}
+
+/* ── 감시 루프 ── */
+function startTicker() {
+  if (tickTimer) return;
+  tickTimer = setInterval(tick, 700);
+}
+function stopTicker() { clearInterval(tickTimer); tickTimer = null; }
+
+function tick() {
+  if (!queue.length || qi < 0) { stopTicker(); return; }
+  const s = curSong();
+  if (!s || !s.youtubeId) return;
+  if (!playerOk()) return;
+  const now = Date.now();
+  const st = pstate(), vid = pvid(), t = ptime(), d = pdur();
+
+  /* 뭔가 실제로 흐르고 있나 (영상이든 광고든) */
+  if (t > lastT + 0.05) { lastProgressAt = now; wasPlaying = true; everPlayed = true; }
+  lastT = t;
+
+  /* (a) 원하는 곡이 아닌 영상이 물려 있다 */
+  if (vid !== s.youtubeId) {
+    const other = SONG_BY_YT[vid];
+    const nextId = queue.length > 1 ? queue[(qi + 1) % queue.length] : -1;
+    if (other && st === 1 && other.id === nextId) {
+      qi = queue.indexOf(other.id); renderNow(); return;   // 다음 곡으로 스스로 넘어간 경우 — 화면만 따라간다
+    }
+    const booting = !vid && now - playerMadeAt < 8000;
+    if (!booting && loadTries < 6 && now - wantAt > 6000 && now - lastLoadAt > 3000) {
+      loadTries++; lastLoadAt = now;
+      try { ytPlayer.loadVideoById(s.youtubeId); } catch (e) {}
+      if (loadTries >= 6 && now - hintAt > 25000) {
+        hintAt = now; setPauseIcon('▶');
+        msg('다음 곡을 불러오지 못했어요. 아래 <b>YouTube에서 열기</b>로 들을 수 있어요.');
+      }
+    }
+    return;
   }
-  setPauseIcon('⏸');
-  startWatchdog();
+
+  /* (b) 원하는 곡이 물려 있다 */
+  if (st === 0) {                       // 끝남 — 광고 끝에 잠깐 0이 뜨는 경우가 있어 1.2초 뒤 재확인
+    if (d > 30 && t >= d - 2 && !endPending) {
+      endPending = true;
+      setTimeout(afterEnd, 1200);
+    }
+    return;
+  }
+  if (st === -1 || st === 5) {          // 아직 시작 안 됨(광고 포함)
+    const idle = now - Math.max(wantAt, lastProgressAt);
+    if (idle > 3500 && playTries < 5 && now - lastPlayAt > 2200) {
+      playTries++; lastPlayAt = now;
+      try { ytPlayer.playVideo(); } catch (e) {}
+    }
+    if (idle > 12000 && now - hintAt > 25000) {
+      hintAt = now;
+      msg('재생이 잠깐 멈췄어요. 영상 가운데 <b>▶</b>를 한 번만 눌러 주세요. 그다음 곡부터는 자동으로 이어져요.');
+    }
+    return;
+  }
+  if (st === 2) {                       // 일시정지 — 곡이 바뀐 직후에만 살짝 재생을 걸어 본다
+    if (now - wantAt < 9000 && now - lastProgressAt > 2500 && playTries < 4 && now - lastPlayAt > 2500) {
+      playTries++; lastPlayAt = now;
+      try { ytPlayer.playVideo(); } catch (e) {}
+    }
+    return;
+  }
+  if (st === 1) {                       // 재생 중
+    playTries = 0;
+    if (hintAt) { hintAt = 0; msg(''); }
+    keepAwake();
+  }
 }
-function isStalled() {
-  if (!ytReady || !ytPlayer || !ytPlayer.getPlayerState) return false;
-  let st = -1;
-  try { st = ytPlayer.getPlayerState(); } catch (e) { return false; }
-  return st === -1 || st === 5 || st === 0;
-}
-function startWatchdog() {
-  clearTimeout(watchdogTimer);
-  clearTimeout(retryTimer);
-  retryTimer = setTimeout(function () {
-    if (isStalled()) { try { ytPlayer.playVideo(); } catch (e) {} }
-  }, 2200);
-  watchdogTimer = setTimeout(function () {
-    if (!isStalled()) return;
-    try { ytPlayer.playVideo(); } catch (e) {}
-    setTimeout(function () {
-      if (!isStalled()) return;
-      msg('자동 재생이 브라우저에서 막혔어요. 가운데 <b>▶</b> 버튼을 한 번만 눌러 주세요. 그다음 곡부터는 이어서 재생돼요.');
-      setPauseIcon('▶');
-    }, 1500);
-  }, 7000);
+
+function afterEnd() {
+  endPending = false;
+  const s = curSong();
+  if (!s) return;
+  const st = pstate(), vid = pvid(), t = ptime(), d = pdur();
+  if (st !== 0 || vid !== s.youtubeId) return;      // 이미 다음 곡으로 넘어갔다
+  if (d > 30 && t < d - 3) return;                  // 아직 안 끝났다
+  if (continuous && queue.length > 1) {
+    nextSong();
+  } else {
+    setPauseIcon('▶');
+    msg('이 곡이 끝났어요. <b>다음 ▶</b>으로 이어 들을 수 있어요.');
+  }
 }
 
 function playCurrent() {
   const s = curSong();
   if (!s) return;
-  errStreak = 0;
+  errStreak = 0; endPending = false;
   if (!s.youtubeId) { msg('이 곡은 영상 주소가 없어요. <b>YouTube에서 열기</b>로 찾아 주세요.'); setPauseIcon('▶'); return; }
   wantVideo = s.youtubeId;
-  if (ytReady && ytPlayer) {
+  wantAt = Date.now(); loadTries = 0; playTries = 0; lastLoadAt = 0; lastPlayAt = 0;
+  lastT = -1; lastProgressAt = Date.now();
+  if (playerOk()) {
     try { ytPlayer.loadVideoById(wantVideo); }
-    catch (e) { msg('재생을 시작하지 못했어요. 가운데 <b>▶</b> 버튼을 눌러 주세요.'); return; }
-    setPauseIcon('⏸');
-    startWatchdog();
+    catch (e) { recreatePlayer(wantVideo); return; }
+    setPauseIcon('⏸'); startTicker();
+    setTimeout(function () {
+      try { if (pstate() !== 1 && pstate() !== 3) ytPlayer.playVideo(); } catch (e) {}
+    }, 800);
+    keepAwake();
   } else if (ytPlayer) {
-    /* 플레이어 만드는 중 — onReady에서 이어서 재생 */
+    /* 플레이어 객체는 있는데 응답이 없다 — 한 번 새로 만든다 */
+    setTimeout(function () { if (!playerOk()) { stopTicker(); recreatePlayer(wantVideo); } }, 1500);
   } else if (apiReady) {
     createPlayer(wantVideo);
   } else {
@@ -663,15 +773,14 @@ function playCurrent() {
 }
 
 function onYTState(e) {
-  const st = e.data;
-  if (st === 1) { errStreak = 0; setPauseIcon('⏸'); msg(''); }
+  const st = e && e.data;
+  if (st === 1) { errStreak = 0; setPauseIcon('⏸'); if (hintAt) { hintAt = 0; msg(''); } }
   else if (st === 2) { setPauseIcon('▶'); }
-  else if (st === 3) { msg(''); }
+  else if (st === 3) { if (hintAt) { hintAt = 0; msg(''); } }
   else if (st === 0) {
-    clearTimeout(watchdogTimer);
-    if (continuous && queue.length > 1) { nextSong(); }
-    else { setPauseIcon('▶'); msg('이 곡이 끝났어요. <b>다음 ▶</b>으로 이어 들을 수 있어요.'); }
+    if (queue.length && qi >= 0 && !endPending) { endPending = true; setTimeout(afterEnd, 1200); }
   }
+  startTicker();
 }
 
 function onYTError(e) {
@@ -680,13 +789,16 @@ function onYTError(e) {
     5: '영상 형식 문제로 재생이 안 돼요.',
     100: '영상이 비공개이거나 삭제됐어요.',
     101: '올린 사람이 다른 사이트에서의 재생을 막았어요.',
-    150: '올린 사람이 다른 사이트에서의 재생을 막았어요.'
+    150: '올린 사람이 다른 사이트에서의 재생을 막았어요.',
+    153: '이 화면에서는 임베드 재생이 막혀 있어요.'
   };
   errStreak++;
-  const why = map[e.data] || '이 영상을 재생할 수 없어요.';
+  loadTries = 6;                       // 이 곡은 더 시도하지 않는다
+  endPending = false;
+  const why = map[e && e.data] || '이 영상을 재생할 수 없어요.';
   if (continuous && errStreak <= 5 && queue.length > 1) {
     msg(why + ' 다음 곡으로 넘어갑니다…');
-    setTimeout(function () { if (errStreak <= 5) nextSong(); }, 1500);
+    setTimeout(function () { if (errStreak <= 5) nextSong(); }, 1200);
   } else {
     msg(why + ' <b>YouTube에서 열기</b>로 들을 수 있어요.');
     setPauseIcon('▶');
@@ -780,9 +892,11 @@ function foldSheet() {
   }
 }
 function stopAll() {
-  try { if (ytReady && ytPlayer && ytPlayer.stopVideo) ytPlayer.stopVideo(); } catch (e) {}
-  clearTimeout(watchdogTimer);
+  try { if (playerOk() && ytPlayer.stopVideo) ytPlayer.stopVideo(); } catch (e) {}
+  stopTicker();
+  releaseAwake();
   queue = []; origQueue = []; qi = -1; playingId = null; queueLabel = '';
+  endPending = false; wantVideo = null; hintAt = 0;
   el('sheet').classList.remove('open');
   el('sheet').setAttribute('aria-hidden', 'true');
   el('mini').classList.remove('show');
@@ -794,15 +908,23 @@ function stopAll() {
 
 function togglePause() {
   if (!queue.length) return;
-  if (!ytReady) { playCurrent(); return; }
-  let st = -1;
-  try { st = ytPlayer.getPlayerState(); } catch (e) {}
-  if (st === 1) { try { ytPlayer.pauseVideo(); } catch (e) {} setPauseIcon('▶'); }
-  else if (st === 0) { playCurrent(); }
-  else if (st === 3) { try { ytPlayer.playVideo(); } catch (e) { playCurrent(); } setPauseIcon('⏸'); }
-  else { try { ytPlayer.playVideo(); } catch (e) { playCurrent(); } setPauseIcon('⏸'); }
+  if (!playerOk()) { playCurrent(); return; }
+  const st = pstate();
+  if (st === 1) {
+    try { ytPlayer.pauseVideo(); } catch (e) {}
+    setPauseIcon('▶');
+    releaseAwake();
+  } else if (st === 0) {
+    playCurrent();
+  } else {
+    wantAt = Date.now(); playTries = 0; lastProgressAt = Date.now();
+    try { ytPlayer.playVideo(); } catch (e) { playCurrent(); }
+    setPauseIcon('⏸');
+    keepAwake();
+  }
 }
 
+function setContinuous(v) { if (continuous === v) return; continuous = v; savePrefs(); paintToggles(); }
 function toggleContinuous() {
   continuous = !continuous;
   savePrefs();
@@ -926,8 +1048,8 @@ el('miniNext').addEventListener('click', nextSong);
 el('miniPause').addEventListener('click', togglePause);
 el('miniOpen').addEventListener('click', openSheet);
 el('miniClose').addEventListener('click', stopAll);
-el('playAllBtn').addEventListener('click', () => startQueue(SONGS.map(s => s.id), '전체 90곡'));
-el('playListBtn').addEventListener('click', () => startQueue(visible.map(s => s.id), listLabel()));
+el('playAllBtn').addEventListener('click', () => { setContinuous(true); startQueue(SONGS.map(s => s.id), '전체 90곡'); });
+el('playListBtn').addEventListener('click', () => { setContinuous(true); startQueue(visible.map(s => s.id), listLabel()); });
 el('shufBtn').addEventListener('click', toggleShuffle);
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && el('sheet').classList.contains('open')) foldSheet();
