@@ -120,6 +120,62 @@
   .edlist b { color:var(--ink); }
   .hidden { display:none !important; }
   .empty { display:none; padding:24px 8px; text-align:center; color:var(--sub); font-size:13px; }
+  /* ── 접이식 안내 블록 ── */
+  details.edufold { margin:12px 0 0; background:#fff; border:1px solid var(--line); border-radius:12px; padding:10px 13px; }
+  details.edufold > summary { cursor:pointer; font-size:14px; font-weight:800; color:var(--ink); padding:2px 0; list-style:none; }
+  details.edufold > summary::-webkit-details-marker { display:none; }
+  details.edufold > summary::after { content:'▾'; float:right; color:var(--sub); }
+  details.edufold[open] > summary::after { content:'▴'; }
+  details.edufold[open] > summary { margin-bottom:9px; border-bottom:1px solid var(--line); padding-bottom:8px; }
+  .edufold-body { padding-top:2px; }
+  .edufold-body > .edu:last-child { margin-bottom:0; }
+  /* ── 이어듣기 플레이어 ── */
+  .playrow { display:flex; flex-wrap:wrap; gap:6px; padding:9px 0 3px; }
+  .pbtn { display:inline-flex; align-items:center; justify-content:center; gap:5px; flex:1 1 auto;
+    border:1px solid #123f33; background:#123f33; color:#fff; border-radius:10px; padding:9px 11px;
+    font-size:13px; font-weight:800; font-family:inherit; line-height:1.15; cursor:pointer;
+    -webkit-tap-highlight-color:transparent; }
+  .pbtn:active { filter:brightness(.94); }
+  .pbtn.ghost { background:#fff; color:#123f33; border-color:#cfdcd7; }
+  .pbtn .pn { font-size:11px; font-weight:700; opacity:.78; }
+  .pbtn:disabled { opacity:.42; }
+  .pbtn.shuf { flex:0 0 auto; }
+  .pbtn.shuf.on { background:#a8630a; border-color:#a8630a; color:#fff; }
+  .card.playing { border-color:#14795c; box-shadow:inset 0 0 0 2px #cfe9df; }
+  body.hasmini { padding-bottom:160px; }
+  body.hasmini #ljRelock { bottom:calc(136px + env(safe-area-inset-bottom)); }
+  /* 하단 접이식 미니 플레이어 */
+  #mini { position:fixed; left:0; right:0; bottom:0; z-index:90; background:#0f352b; color:#fff;
+    padding:8px 11px calc(9px + env(safe-area-inset-bottom)); box-shadow:0 -8px 26px rgba(0,0,0,.25);
+    transform:translateY(118%); transition:transform .22s ease; font-family:inherit; }
+  #mini.show { transform:none; }
+  #mini .mrow { display:flex; align-items:center; gap:6px; }
+  #mini .mico { flex:0 0 auto; width:34px; height:34px; border:none; border-radius:50%;
+    background:rgba(255,255,255,.13); color:#fff; font-size:15px; line-height:1; cursor:pointer;
+    font-family:inherit; padding:0; -webkit-tap-highlight-color:transparent; }
+  #mini .mico.big { width:42px; height:42px; font-size:18px; background:#fff; color:#0f352b; }
+  #mini .minfo { flex:1 1 auto; min-width:0; padding:0 2px; }
+  #mini .mtitle { font-size:13px; font-weight:800; line-height:1.25; white-space:nowrap;
+    overflow:hidden; text-overflow:ellipsis; }
+  #mini .mko { margin-top:2px; font-size:11.5px; color:#bcd6cc; white-space:nowrap; overflow:hidden;
+    text-overflow:ellipsis; }
+  #mini .msub { display:flex; align-items:center; gap:5px; margin-top:3px; font-size:10.5px; color:#bcd6cc; }
+  #mini .mbadge { font-weight:800; color:#0f352b; background:#8fd0b8; border-radius:4px; padding:0 5px; }
+  #mini .mtheme { font-weight:700; }
+  #mini .mpos { margin-left:auto; }
+  #mini .mrow2 { display:flex; align-items:center; gap:6px; margin-top:8px; flex-wrap:wrap; }
+  #mini .mtog { border:1px solid rgba(255,255,255,.26); background:transparent; color:#e6f0ec;
+    border-radius:8px; padding:5px 8px; font-size:11px; font-weight:800; font-family:inherit; cursor:pointer; }
+  #mini .mtog.on { background:#14795c; border-color:#14795c; color:#fff; }
+  #mini .mlink { color:#9fe0c8; font-size:11px; font-weight:800; text-decoration:none; padding:5px 2px; }
+  #mini.fold .mrow2, #mini.fold .mko { display:none; }
+  #mini .mmsg { margin-top:7px; font-size:11px; color:#ffe2b8; line-height:1.4; }
+  #mini .mmsg b { color:#fff; }
+  #mYtBox { position:fixed; left:-10000px; top:0; width:320px; height:180px; overflow:hidden;
+    opacity:0; pointer-events:none; }
+  #mYtBox.show { position:relative; left:auto; top:auto; width:100%; height:auto; aspect-ratio:16/9;
+    margin-top:8px; opacity:1; border-radius:10px; overflow:hidden; background:#000; pointer-events:auto; }
+  #mYtBox #yt, #mYtBox iframe { width:100%; height:100%; border:0; display:block; }
   @media print {
     .tools,.chips { position:static; }
     body { background:#fff; font-size:11pt; }
@@ -296,49 +352,28 @@ html.lj-locked body > *:not(#ljLock){visibility:hidden !important}
       <button data-f="held">✓ 원서 소장 84</button>
       <button data-f="eng">🏫 영어도서관 49</button>
     </div>
+    <div class="playrow">
+      <button id="playAllBtn" class="pbtn" type="button">▶ 전체 이어듣기 <span class="pn">음원 131권</span></button>
+      <button id="playListBtn" class="pbtn ghost" type="button">▶ 현재 목록 이어듣기 <span class="pn" id="listN">131권</span></button>
+      <button id="shufBtn" class="pbtn ghost shuf" type="button" aria-pressed="false">🔀 셔플</button>
+    </div>
   </div>
 </div>
 
 <div class="wrap">
-  <div class="legend">
-    <b>읽는 법</b>
-    <ul>
-      <li><b>Step 1 → 2 → 3</b> 순서로, 한 단계에서 15~20권쯤 편하게 넘어가면 됩니다.</li>
-      <li><span class="music">🎵 음원유명</span> = 노부영(노래 부르는 영어동화) 등 <b>공식 노래·오디오 음원이 있는 대표작</b>. 화면 없이 소리만 들려주기 좋아요.</li>
-      <li><span class="ytmini">▶ 음원 듣기</span> 버튼을 누르면 유튜브(앱 또는 새 창)에서 <b>바로 재생</b>돼요. 실제로 재생되는 영상인지 하나씩 확인해 붙였고, 확인하지 못한 책은 버튼을 비워 두었습니다(아래 📀 안내 참고).</li>
-      <li>주제(chip)는 옆의 <b>주제별 인덱스</b>에서도 한 번에 볼 수 있어요. 아이가 좋아하는 주제만 골라 빌려도 좋습니다.</li>
-      <li>각 Step 안은 <b>같은 주제끼리 묶어</b> 두었어요(주제 안은 원본 목록 순서).</li>
-      <li><span class="pic">픽토리</span> = 네이버 카페 공구 <b>「픽토리 그림책+CD 23종」</b>(에릭 칼 7권 + 영어 입문 15권 + Butterfly, Butterfly)에 들어 있는 책. 23권 중 7권은 원래 목록에 있어서 표시만 더했고, 16권은 새로 넣었어요.</li>
-      <li><span class="ws pic">🖍 픽토리 자료실</span> 을 누르면 그 책의 Script·Worksheet(일부 Teacher's Guide)를 받을 수 있는 픽토리 페이지로 가요. <b>픽토리 무료 회원가입·로그인 후 다운로드</b>됩니다. <span class="ws ec">🖍 에릭 칼</span> 은 에릭 칼 공식 홈페이지 무료 활동지(PDF·색칠 도안)예요.</li>
-      <li>책마다 <b>김해 공공도서관 7곳 소장 정보</b>를 붙였어요 — <span class="hold ok">소장</span> 지점명, <span class="hold ko">한글판만</span>(원서 없음), <span class="hold bad">미소장</span>. 대출 중이면 지점명 옆에 <b>(관외)</b>로 표시돼요(타관대출 가능).</li>
-    </ul>
+  <h2 style="margin-top:16px"><span class="badge s1">🖍</span> 자료실 바로가기</h2>
+  <div class="bigblock">
+    <p>· <a href="https://www.pictory.kr/pictory/download" target="_blank" rel="noopener">픽토리 자료실 23권</a> (Script·Worksheet) · <a href="https://www.pictory.kr/" target="_blank" rel="noopener">회원가입</a></p>
+    <p>· 에릭 칼 활동지: <a href="https://eric-carle.com/wp-content/uploads/2019/11/brown-bear-handprint-activity.pdf" target="_blank" rel="noopener">손도장</a> · <a href="https://eric-carle.com/wp-content/uploads/2019/08/brownbear-colors.pdf" target="_blank" rel="noopener">색깔 게임</a> · <a href="https://eric-carle.com/wp-content/uploads/2019/08/brownbear-dots.pdf" target="_blank" rel="noopener">점 잇기</a> · <a href="https://eric-carle.com/wp-content/uploads/2019/08/coloringsheet.jpg" target="_blank" rel="noopener">색칠 도안</a> · <a href="https://eric-carle.com/wp-content/uploads/2019/08/verybusyspider-color.jpg" target="_blank" rel="noopener">거미 색칠</a> · <a href="https://eric-carle.com/wp-content/uploads/2019/11/complete-the-web-activity.pdf" target="_blank" rel="noopener">거미줄</a> · <a href="https://eric-carle.com/resources/downloads-and-activities/" target="_blank" rel="noopener">그 밖의 책</a></p>
   </div>
 
-  <h2 style="margin-top:20px"><span class="badge s1">🖍</span> 활동지·자료 바로가기</h2>
-  <p class="desc">픽토리 23종은 <b>책마다</b> 활동지 링크가 붙어 있어요. 아래는 한 번에 가는 입구입니다.</p>
-  <div class="bigblock">
-    <h3>📚 픽토리 자료실 (23권 전부)</h3>
-    <p>픽토리 홈페이지 자료실에 이 23권의 <b>Script(대본)·Worksheet(활동지)</b>가 올라가 있어요(일부는 Teacher's Guide도). 로그인 없이 목록은 볼 수 있고, <b>무료 회원가입 후 다운로드</b>됩니다.</p>
-    <p><a href="https://www.pictory.kr/pictory/download" target="_blank" rel="noopener">→ 픽토리 자료 다운로드 페이지 열기</a> · <a href="https://www.pictory.kr/" target="_blank" rel="noopener">픽토리 홈(회원가입)</a></p>
-    <p>· 에릭 칼 7권: Brown Bear / Today Is Monday / From Head to Toe / The Very Hungry Caterpillar / The Very Busy Spider / The Mixed-Up Chameleon / Have You Seen My Cat?</p>
-    <p>· 입문 15권 + Butterfly, Butterfly — 각 책 카드의 <span class="ws pic">🖍 픽토리 자료실</span> 버튼이 그 책 페이지로 바로 갑니다.</p>
-  </div>
-  <div class="bigblock">
-    <h3>🐛 에릭 칼 공식 무료 활동지</h3>
-    <p>에릭 칼 공식 홈페이지에서 바로 받을 수 있는 것들만 골랐어요.</p>
-    <p>· <b>Brown Bear, Brown Bear</b> — <a href="https://eric-carle.com/wp-content/uploads/2019/11/brown-bear-handprint-activity.pdf" target="_blank" rel="noopener">손도장 놀이(PDF)</a> · <a href="https://eric-carle.com/wp-content/uploads/2019/08/brownbear-colors.pdf" target="_blank" rel="noopener">색깔 게임(PDF)</a> · <a href="https://eric-carle.com/wp-content/uploads/2019/08/brownbear-dots.pdf" target="_blank" rel="noopener">점 잇기(PDF)</a></p>
-    <p>· <b>The Very Hungry Caterpillar</b> — <a href="https://eric-carle.com/wp-content/uploads/2019/08/coloringsheet.jpg" target="_blank" rel="noopener">색칠 도안(JPG)</a></p>
-    <p>· <b>The Very Busy Spider</b> — <a href="https://eric-carle.com/wp-content/uploads/2019/08/verybusyspider-color.jpg" target="_blank" rel="noopener">색칠 도안(JPG)</a> · <a href="https://eric-carle.com/wp-content/uploads/2019/11/complete-the-web-activity.pdf" target="_blank" rel="noopener">거미줄 그리기(PDF)</a></p>
-    <p>· <b>그 밖의 에릭 칼 책</b>(Today Is Monday · From Head to Toe · The Mixed-Up Chameleon · Have You Seen My Cat?)은 책별 자료가 따로 없어서 <a href="https://eric-carle.com/resources/downloads-and-activities/" target="_blank" rel="noopener">공식 다운로드·활동지 페이지</a>에서 골라 쓰면 됩니다.</p>
-  </div>
-
-  <h2 id="free-edu" style="margin-top:22px"><span class="badge s1">🎓</span> 교육청·효린파파 무료 책육아 자료실</h2>
-  <p class="desc">돈 안 들고(무료 회원까지) 바로 쓸 수 있는 것만 모았어요. <b>지금(4세·영상 노출 전)</b>은 English Waves → EBSe 펀리딩은 음원만 → i-누리 활동자료 순서가 맞습니다.</p>
+  <details class="edufold" id="free-edu">
+    <summary><span class="badge s1">🎓</span> 교육청·효린파파 무료 자료실 <span class="wsn">펼치기</span></summary>
+    <div class="edufold-body">
 
   <div class="edu">
     <h3>🚉 부산 English Waves LEVEL 1 「Boogi Station」 <span class="wsn">· 4~6세 · 완전 무료</span></h3>
-    <p>부산시가 만든 부산형 영유아 영어 교재. <b>스토리북 8권 + 워크북 8권 = 16권</b>과 유닛별 <b>Story·Words 음원</b>, 애니메이션을 시민 누구나 무료로 받을 수 있어요. 부산 명소와 캐릭터 '부기'가 나오고 핀란드식 CLIL(내용중심)로 설계됐어요.</p>
-    <p>· 유닛 하나를 받으면 <b>스토리북 PDF + 워크북 PDF</b>가 함께 들어 있어요. 음원 zip에는 Story·Words 오디오가 같이 있습니다. 로그인 없이 바로 받아져요.</p>
+    <p>스토리북 8 + 워크북 8 + 유닛별 음원·애니메이션 무료. 유닛 하나에 교재 PDF와 음원이 같이 들어 있어요.</p>
     <details class="edu">
       <summary>유닛 1~8 PDF·음원 바로 받기 (펼치기·접기)</summary>
       <div class="edunit">
@@ -368,17 +403,14 @@ html.lj-locked body > *:not(#ljLock){visibility:hidden !important}
         <a class="ani" href="https://project.semicolons.link/Unity/GlobalVillage/BoogiStation_Unit_8/" target="_blank" rel="noopener">U8 애니</a>
       </div>
     </details>
-    <p>· <b>쓰는 법</b>: PDF를 A4 양면으로 출력해 스프링 제본하면 진짜 그림책이 돼요. 지금은 <b>Story 음원만</b> 폰 스피커로 틀고 엄마가 장을 넘기면 화면 노출 0. 워크북은 6~7세에 쓰면 됩니다. 애니메이션은 영상 단계가 되면.</p>
-    <p>· 이용 조건: <b>출처 표시 + 상업적 이용 금지 + 변경 금지</b>(집에서 쓰는 건 자유).</p>
-    <p>· <a href="https://www.busan.go.kr/englishbusan/" target="_blank" rel="noopener">→ English Waves 전체 페이지</a> (LEVEL 2 Roo Station · 가정편/교실편 지도법 강의 영상 포함)</p>
+    <p>· A4 양면 출력 후 제본하면 그림책 완성 · 출처 표시 · 비상업용 · <a href="https://www.busan.go.kr/englishbusan/" target="_blank" rel="noopener">전체 페이지</a></p>
   </div>
 
   <div class="edu">
     <h3>📺 EBSe 펀리딩 <span class="wsn">· 효린파파(성기홍) 진행 · 레벨 1~9</span></h3>
-    <p>EBS English의 무료 영어 그림책 도서관. 레벨 1~9 <b>e-book + 원어민 오디오 + 워크북(Worksheet) PDF</b>를 무료 회원으로 써요. 효린파파가 진행하는 '따라만 오세요 펀리딩' 방송도 다시보기 무료(평일 08:40 본방 · 19:20 재방).</p>
+    <p>레벨 1~9 e-book + 원어민 오디오 + 워크북 PDF (무료 회원). 방송 다시보기도 무료.</p>
     <p>· <a href="https://www.ebse.co.kr/apps/fun/funIntro.do" target="_blank" rel="noopener">펀리딩 도서관</a> · <a href="https://www.ebse.co.kr/apps/funReading/todaysFun.do" target="_blank" rel="noopener">오늘의 펀리딩</a> · <a href="https://home.ebse.co.kr/funreading2/main" target="_blank" rel="noopener">따라만 오세요 펀리딩 다시보기</a></p>
-    <p>· 지금은 <b>오디오만</b> 들려주고 화면은 엄마가 보세요. 일부 콘텐츠는 로그인이 필요할 수 있어요.</p>
-    <p>· 효린파파 유튜브 <a href="https://www.youtube.com/@hyorinpapa" target="_blank" rel="noopener">@hyorinpapa</a> — 영어 노출법·원서 읽기 로드맵 강의가 전부 무료(부모 공부용).</p>
+    <p>· 효린파파 유튜브 <a href="https://www.youtube.com/@hyorinpapa" target="_blank" rel="noopener">@hyorinpapa</a> (부모 공부용)</p>
   </div>
 
   <div class="edu">
@@ -396,12 +428,13 @@ html.lj-locked body > *:not(#ljLock){visibility:hidden !important}
       <li><b>BeFM 90.5 'All-Star English'</b> — 평일 18:08~20:00. 라디오라 화면 없이 영어 듣기 좋아요(유튜브 '부산영어방송' 동시송출)</li>
       <li><b>김해어린이영어도서관</b>(장유다누림센터 3층) — 토요 원어민 프로그램 '영어로 놀자'·'Story Adventure'(4~7세 유아+보호자, 무료) + 원서 대출. <a href="https://www.gimhae.go.kr/yes/main.web" target="_blank" rel="noopener">김해시 공공예약포털</a></li>
     </ul>
-    <p style="margin-top:8px">· 사이트별 무료 범위·활용 팁을 더 자세히 보려면 피클에게 <b>"무료 책육아 자료"</b>라고 물어보세요.</p>
   </div>
+  </div>
+  </details>
 
-  <div class="starter">
-    <h2 style="margin-top:0"><span class="badge s1">처음</span> 첫 방문에 이 10권</h2>
-    <p class="desc" style="margin-bottom:6px">Step 1 중에서도 실패가 적은 조합 — 노래로 먼저 들어본 책 위주예요.</p>
+  <details class="edufold">
+    <summary><span class="badge s1">처음</span> 첫 방문에 이 10권 <span class="wsn">펼치기</span></summary>
+    <div class="edufold-body">
     <ol>
       <li>Brown Bear, Brown Bear, What Do You See? 🎵</li>
       <li>Chicka Chicka Boom Boom 🎵</li>
@@ -414,7 +447,8 @@ html.lj-locked body > *:not(#ljLock){visibility:hidden !important}
       <li>We&#x27;re Going on a Bear Hunt 🎵</li>
       <li>Orange Pear Apple Bear</li>
     </ol>
-  </div>
+    </div>
+  </details>
 
     <section class="group" id="step1">
       <h2><span class="badge s1">Step 1</span> 첫 원서 입문 <span class="cnt">60권</span></h2>
@@ -1685,7 +1719,7 @@ html.lj-locked body > *:not(#ljLock){visibility:hidden !important}
   <div class="empty" id="empty">검색 결과가 없어요. 다른 단어로 찾아보세요.</div>
 
   <h2 style="margin-top:26px"><span class="badge s1">주제</span> 주제별 인덱스</h2>
-  <p class="desc">S1·S2·S3 = 위 3단계 표시. 같은 주제끼리 난이도 순으로 정렬했어요.</p>
+  <p class="desc">같은 주제끼리 난이도 순</p>
       <div class="tblock"><h3>색깔·모양 <span class="cnt">22권</span></h3><ul><li data-step="1" data-theme="C" data-audio="0" data-held="0" data-live="0" data-eng="0" data-q="yellow is my color star 색깔·모양 노란색 하나로 시작하는 색 공부"><span class="st s1">S1</span> Yellow Is My Color Star</li><li data-step="1" data-theme="C" data-audio="1" data-held="1" data-live="1" data-eng="1" data-q="mouse paint 색깔·모양 색 섞임(빨+노=주황). 물감놀이로 연결"><span class="st s1">S1</span> Mouse Paint 🎵</li><li data-step="1" data-theme="C" data-audio="1" data-held="1" data-live="1" data-eng="0" data-q="little blue and little yellow 색깔·모양 친구 되기와 색 섞임. 아주 짧음"><span class="st s1">S1</span> Little Blue and Little Yellow 🎵</li><li data-step="1" data-theme="C" data-audio="0" data-held="1" data-live="1" data-eng="0" data-q="mix it up! 색깔·모양 손으로 문지르는 참여형. 색 섞기"><span class="st s1">S1</span> Mix It Up!</li><li data-step="1" data-theme="C" data-audio="0" data-held="0" data-live="0" data-eng="0" data-q="dog&#x27;s colorful day 색깔·모양 색+숫자 동시에. 얼룩 세기"><span class="st s1">S1</span> Dog&#x27;s Colorful Day</li><li data-step="1" data-theme="C" data-audio="1" data-held="1" data-live="1" data-eng="1" data-q="pete the cat: i love my white shoes 색깔·모양 신발 색이 변하는 노래. i love my... 반복"><span class="st s1">S1</span> Pete the Cat: I Love My White Shoes 🎵</li><li data-step="1" data-theme="C" data-audio="0" data-held="0" data-live="0" data-eng="0" data-q="little white fish 색깔·모양 바다친구 색깔. 아주 짧고 귀여움"><span class="st s1">S1</span> Little White Fish</li><li data-step="1" data-theme="C" data-audio="0" data-held="0" data-live="0" data-eng="0" data-q="mouse shapes 색깔·모양 생쥐가 도형으로 도망치는 이야기"><span class="st s1">S1</span> Mouse Shapes</li><li data-step="1" data-theme="C" data-audio="0" data-held="0" data-live="0" data-eng="0" data-q="can you see a circle? 색깔·모양 질문형 논픽션. 동그라미 찾기"><span class="st s1">S1</span> Can You See a Circle?</li><li data-step="1" data-theme="C" data-audio="0" data-held="1" data-live="1" data-eng="1" data-q="big box of shapes 색깔·모양 상자 속 도형에 이름 붙이기"><span class="st s1">S1</span> Big Box of Shapes</li><li data-step="1" data-theme="C" data-audio="0" data-held="1" data-live="1" data-eng="1" data-q="bear in a square 색깔·모양 도형+곰. 찾기 놀이"><span class="st s1">S1</span> Bear in a Square</li><li data-step="1" data-theme="C" data-audio="0" data-held="1" data-live="1" data-eng="0" data-q="ship shapes 색깔·모양 배 그림에서 도형 찾기"><span class="st s1">S1</span> Ship Shapes</li><li data-step="1" data-theme="C" data-audio="0" data-held="0" data-live="0" data-eng="0" data-q="shape by shape 색깔·모양 구멍 뚫린 페이지로 도형 만들기"><span class="st s1">S1</span> Shape by Shape</li><li data-step="1" data-theme="C" data-audio="0" data-held="0" data-live="0" data-eng="0" data-q="spot looks at shapes 색깔·모양 스팟 플랩북. 아주 쉬움"><span class="st s1">S1</span> Spot Looks at Shapes</li><li data-step="1" data-theme="C" data-audio="0" data-held="1" data-live="1" data-eng="1" data-q="press here 색깔·모양 책 흔들고 두드리는 참여형"><span class="st s1">S1</span> Press Here</li><li data-step="1" data-theme="C" data-audio="0" data-held="1" data-live="1" data-eng="0" data-pictory="1" data-ws="1" data-q="butterfly, butterfly 색깔·모양 구멍 사이로 색깔 곤충 찾기. Petr Horáček"><span class="st s1">S1</span> Butterfly, Butterfly</li><li data-step="2" data-theme="C" data-audio="0" data-held="1" data-live="1" data-eng="1" data-q="red is a dragon 색깔·모양 색깔+문화. 라임"><span class="st s2">S2</span> Red Is a Dragon</li><li data-step="2" data-theme="C" data-audio="0" data-held="1" data-live="1" data-eng="1" data-q="round is a mooncake 색깔·모양 동그란 사물 찾기. 라임"><span class="st s2">S2</span> Round Is a Mooncake</li><li data-step="2" data-theme="C" data-audio="0" data-held="0" data-live="0" data-eng="0" data-q="round is a tortilla 색깔·모양 동그란 음식으로 도형 익히기"><span class="st s2">S2</span> Round Is a Tortilla</li><li data-step="2" data-theme="C" data-audio="0" data-held="0" data-live="0" data-eng="0" data-q="square cat 색깔·모양 네모 고양이 유머"><span class="st s2">S2</span> Square Cat</li><li data-step="2" data-theme="C" data-audio="0" data-held="1" data-live="1" data-eng="1" data-q="a color of his own 색깔·모양 카멜레온과 자기 색"><span class="st s2">S2</span> A Color of His Own</li><li data-step="2" data-theme="C" data-audio="0" data-held="1" data-live="1" data-eng="1" data-pictory="1" data-ws="1" data-q="the mixed-up chameleon 색깔·모양 욕심내다 뒤섞인 카멜레온. 색+동물"><span class="st s2">S2</span> The Mixed-Up Chameleon</li></ul></div>
       <div class="tblock"><h3>자연·계절·날씨 <span class="cnt">21권</span></h3><ul><li data-step="1" data-theme="S" data-audio="0" data-held="0" data-live="0" data-eng="0" data-q="everything spring 자연·계절·날씨 실사진+한 줄. 봄 사물 어휘"><span class="st s1">S1</span> Everything Spring</li><li data-step="1" data-theme="S" data-audio="0" data-held="0" data-live="0" data-eng="0" data-q="plants in spring 자연·계절·날씨 새싹 사진. 논픽션 입문"><span class="st s1">S1</span> Plants in Spring</li><li data-step="1" data-theme="S" data-audio="1" data-held="0" data-live="0" data-eng="0" data-q="it&#x27;s raining, it&#x27;s pouring 자연·계절·날씨 비 오는 날 동요(마더구스)"><span class="st s1">S1</span> It&#x27;s Raining, It&#x27;s Pouring 🎵</li><li data-step="1" data-theme="S" data-audio="0" data-held="0" data-live="0" data-eng="0" data-q="up, down, and around 자연·계절·날씨 식물이 자라는 방향. 간단 라임"><span class="st s1">S1</span> Up, Down, and Around</li><li data-step="1" data-theme="S" data-audio="1" data-held="1" data-live="1" data-eng="0" data-q="water 자연·계절·날씨 물의 여러 모습. 아주 짧음"><span class="st s1">S1</span> Water 🎵</li><li data-step="1" data-theme="S" data-audio="0" data-held="1" data-live="1" data-eng="1" data-q="hey, water! 자연·계절·날씨 물 찾기. 간결한 문장"><span class="st s1">S1</span> Hey, Water!</li><li data-step="1" data-theme="S" data-audio="0" data-held="0" data-live="0" data-eng="0" data-q="like a windy day 자연·계절·날씨 바람 되어보기. 짧은 문장"><span class="st s1">S1</span> Like a Windy Day</li><li data-step="1" data-theme="S" data-audio="0" data-held="0" data-live="0" data-eng="0" data-q="at the beach 자연·계절·날씨 해변 사물 한 줄씩"><span class="st s1">S1</span> At the Beach</li><li data-step="2" data-theme="S" data-audio="0" data-held="0" data-live="0" data-eng="0" data-q="curious about spring 자연·계절·날씨 조지와 봄 관찰"><span class="st s2">S2</span> Curious About Spring</li><li data-step="2" data-theme="S" data-audio="0" data-held="1" data-live="1" data-eng="1" data-q="when spring comes 자연·계절·날씨 봄을 기다리는 서정적 문장"><span class="st s2">S2</span> When Spring Comes</li><li data-step="2" data-theme="S" data-audio="1" data-held="1" data-live="1" data-eng="1" data-q="we&#x27;re going on a bear hunt 자연·계절·날씨 의성어·동작 노래. 온몸으로"><span class="st s2">S2</span> We&#x27;re Going on a Bear Hunt 🎵</li><li data-step="2" data-theme="S" data-audio="0" data-held="1" data-live="1" data-eng="0" data-q="the windy day 자연·계절·날씨 바람 부는 날 하루"><span class="st s2">S2</span> The Windy Day</li><li data-step="2" data-theme="S" data-audio="0" data-held="0" data-live="0" data-eng="0" data-q="we&#x27;re going on a leaf hunt 자연·계절·날씨 bear hunt 노래에 맞춰 부르기"><span class="st s2">S2</span> We&#x27;re Going on a Leaf Hunt</li><li data-step="2" data-theme="S" data-audio="0" data-held="0" data-live="0" data-eng="0" data-q="the leaves on the trees 자연·계절·날씨 나뭇잎 색 변화"><span class="st s2">S2</span> The Leaves on the Trees</li><li data-step="2" data-theme="S" data-audio="0" data-held="0" data-live="0" data-eng="0" data-q="snow rabbit, spring rabbit 자연·계절·날씨 겨울→봄. 동물들"><span class="st s2">S2</span> Snow Rabbit, Spring Rabbit</li><li data-step="2" data-theme="S" data-audio="0" data-held="1" data-live="1" data-eng="1" data-q="tree 자연·계절·날씨 사계절 나무. 구멍 그림책"><span class="st s2">S2</span> Tree</li><li data-step="2" data-theme="S" data-audio="0" data-held="0" data-live="0" data-eng="0" data-q="pete the cat: snow daze 자연·계절·날씨 눈 오는 날 학교. i can read"><span class="st s2">S2</span> Pete the Cat: Snow Daze</li><li data-step="2" data-theme="S" data-audio="0" data-held="1" data-live="1" data-eng="0" data-pictory="1" data-ws="1" data-q="mr mcgee and the perfect nest 자연·계절·날씨 완벽한 둥지를 찾아서. Pamela Allen 유머"><span class="st s2">S2</span> Mr McGee and the Perfect Nest</li><li data-step="2" data-theme="S" data-audio="0" data-held="1" data-live="1" data-eng="1" data-pictory="1" data-ws="1" data-q="night monkey, day monkey 자연·계절·날씨 밤 원숭이와 낮 원숭이 친구. 낮/밤 어휘"><span class="st s2">S2</span> Night Monkey, Day Monkey</li><li data-step="3" data-theme="S" data-audio="0" data-held="1" data-live="1" data-eng="1" data-q="feel the wind 자연·계절·날씨 바람 논픽션"><span class="st s3">S3</span> Feel the Wind</li><li data-step="3" data-theme="S" data-audio="0" data-held="0" data-live="0" data-eng="0" data-q="awesome autumn 자연·계절·날씨 가을 논픽션. 정보 많음"><span class="st s3">S3</span> Awesome Autumn</li></ul></div>
       <div class="tblock"><h3>음식 <span class="cnt">17권</span></h3><ul><li data-step="1" data-theme="E" data-audio="0" data-held="0" data-live="0" data-eng="0" data-q="the very hungry caterpillar eats dinner 음식 보드북. 음식+도형"><span class="st s1">S1</span> The Very Hungry Caterpillar Eats Dinner</li><li data-step="1" data-theme="E" data-audio="0" data-held="1" data-live="1" data-eng="1" data-q="orange pear apple bear 음식 단어 5개로 끝. 색+과일"><span class="st s1">S1</span> Orange Pear Apple Bear</li><li data-step="1" data-theme="E" data-audio="1" data-held="1" data-live="1" data-eng="0" data-q="lunch 음식 배고픈 생쥐와 색깔 음식"><span class="st s1">S1</span> Lunch 🎵</li><li data-step="1" data-theme="E" data-audio="0" data-held="1" data-live="1" data-eng="1" data-q="growing vegetable soup 음식 채소 기르기. 라벨 위주"><span class="st s1">S1</span> Growing Vegetable Soup</li><li data-step="1" data-theme="E" data-audio="1" data-held="1" data-live="1" data-eng="1" data-q="today is monday 음식 요일+음식 노래"><span class="st s1">S1</span> Today Is Monday 🎵</li><li data-step="1" data-theme="E" data-audio="0" data-held="1" data-live="1" data-eng="1" data-pictory="1" data-ws="1" data-q="dinnertime! 음식 동물들 저녁 먹는 소리. 의성어 가득"><span class="st s1">S1</span> Dinnertime!</li><li data-step="1" data-theme="E" data-audio="1" data-held="1" data-live="1" data-eng="1" data-pictory="1" data-ws="1" data-q="jamberry 음식 딸기·베리 천국. 라임과 리듬이 좋아요"><span class="st s1">S1</span> Jamberry 🎵</li><li data-step="2" data-theme="E" data-audio="0" data-held="1" data-live="1" data-eng="0" data-q="the little red hen 음식 반복 대화. 빵 만들기"><span class="st s2">S2</span> The Little Red Hen</li><li data-step="2" data-theme="E" data-audio="0" data-held="1" data-live="0" data-eng="0" data-q="the enormous potato 음식 커지는 감자. 누적 이야기"><span class="st s2">S2</span> The Enormous Potato</li><li data-step="2" data-theme="E" data-audio="0" data-held="0" data-live="0" data-eng="0" data-q="the gingerbread bear 음식 진저브레드 쿠키 도망 이야기"><span class="st s2">S2</span> The Gingerbread Bear</li><li data-step="2" data-theme="E" data-audio="0" data-held="0" data-live="0" data-eng="0" data-q="fruit bowl 음식 과일 vs 채소 논쟁 유머"><span class="st s2">S2</span> Fruit Bowl</li><li data-step="2" data-theme="E" data-audio="0" data-held="0" data-live="0" data-eng="0" data-q="bee-bim bop! 음식 비빔밥 만들기. 신나는 라임"><span class="st s2">S2</span> Bee-bim Bop!</li><li data-step="2" data-theme="E" data-audio="0" data-held="1" data-live="1" data-eng="1" data-q="soup for lunch 음식 수프 만드는 상상"><span class="st s2">S2</span> Soup for Lunch</li><li data-step="2" data-theme="E" data-audio="0" data-held="1" data-live="1" data-eng="0" data-pictory="1" data-ws="1" data-q="handa's surprise 음식 과일 바구니를 노린 동물들. 아프리카 배경"><span class="st s2">S2</span> Handa's Surprise</li><li data-step="3" data-theme="E" data-audio="1" data-held="1" data-live="1" data-eng="1" data-q="if you give a pig a pancake 음식 연쇄 이야기. 원인-결과"><span class="st s3">S3</span> If You Give a Pig a Pancake 🎵</li><li data-step="3" data-theme="E" data-audio="1" data-held="1" data-live="1" data-eng="1" data-q="if you give a mouse a cookie 음식 연쇄 이야기 대표작"><span class="st s3">S3</span> If You Give a Mouse a Cookie 🎵</li><li data-step="3" data-theme="E" data-audio="1" data-held="1" data-live="1" data-eng="1" data-q="if you give a moose a muffin 음식 같은 패턴 세 번째"><span class="st s3">S3</span> If You Give a Moose a Muffin 🎵</li></ul></div>
@@ -1700,7 +1734,7 @@ html.lj-locked body > *:not(#ljLock){visibility:hidden !important}
       <div class="tblock"><h3>우정·사회성 <span class="cnt">4권</span></h3><ul><li data-step="2" data-theme="P" data-audio="0" data-held="1" data-live="1" data-eng="0" data-q="stick and stone 우정·사회성 친구 이야기. 라임"><span class="st s2">S2</span> Stick and Stone</li><li data-step="2" data-theme="P" data-audio="0" data-held="1" data-live="0" data-eng="0" data-q="why? 우정·사회성 짧은 why 대화. 친구 사이"><span class="st s2">S2</span> Why?</li><li data-step="3" data-theme="P" data-audio="0" data-held="0" data-live="0" data-eng="0" data-q="i&#x27;m like you, you&#x27;re like me 우정·사회성 같음과 다름, 대화 나누기"><span class="st s3">S3</span> I&#x27;m Like You, You&#x27;re Like Me</li><li data-step="3" data-theme="P" data-audio="0" data-held="1" data-live="1" data-eng="0" data-q="the rainbow fish 우정·사회성 나눔 이야기. 4세 이후"><span class="st s3">S3</span> The Rainbow Fish</li></ul></div>
 
   <h2 style="margin-top:26px"><span class="badge s3">🎵</span> 음원으로 들려주기 좋은 35권</h2>
-  <p class="desc">차 안·자기 전, 화면 없이 노래로만 들려주기 좋은 책들. 제목 옆 <span class="ytmini">▶</span> 를 누르면 유튜브에서 바로 재생돼요.</p>
+  <p class="desc">화면 없이 노래로만 들려주기 좋은 책</p>
   <div class="tblock"><ul><li data-step="1" data-theme="L" data-audio="1" data-held="1" data-live="1" data-eng="0" data-q="chicka chicka boom boom abc 챈트. 알파벳 첫 노출용"><span class="st s1">S1</span> Chicka Chicka Boom Boom <a class="ytmini" href="https://www.youtube.com/watch?v=BPWuSS4OYn0" target="_blank" rel="noopener" title="유튜브에서 듣기">▶</a></li><li data-step="1" data-theme="B" data-audio="1" data-held="1" data-live="1" data-eng="1" data-q="here are my hands 몸 부위 이름 익히기"><span class="st s1">S1</span> Here Are My Hands <a class="ytmini" href="https://www.youtube.com/watch?v=8TP2wABT73s" target="_blank" rel="noopener" title="유튜브에서 듣기">▶</a></li><li data-step="1" data-theme="C" data-audio="1" data-held="1" data-live="1" data-eng="1" data-q="mouse paint 색 섞임(빨+노=주황). 물감놀이로 연결"><span class="st s1">S1</span> Mouse Paint <a class="ytmini" href="https://www.youtube.com/watch?v=chmdy3waEk0" target="_blank" rel="noopener" title="유튜브에서 듣기">▶</a></li><li data-step="1" data-theme="C" data-audio="1" data-held="1" data-live="1" data-eng="0" data-q="little blue and little yellow 친구 되기와 색 섞임. 아주 짧음"><span class="st s1">S1</span> Little Blue and Little Yellow <a class="ytmini" href="https://www.youtube.com/watch?v=aD2_6jNJGhU" target="_blank" rel="noopener" title="유튜브에서 듣기">▶</a></li><li data-step="1" data-theme="A" data-audio="1" data-held="1" data-live="1" data-eng="0" data-q="brown bear, brown bear, what do you see? 첫 원서 1순위. 색+동물 노래"><span class="st s1">S1</span> Brown Bear, Brown Bear, What Do You See? <a class="ytmini" href="https://www.youtube.com/watch?v=E7tvOtt1itA" target="_blank" rel="noopener" title="유튜브에서 듣기">▶</a></li><li data-step="1" data-theme="C" data-audio="1" data-held="1" data-live="1" data-eng="1" data-q="pete the cat: i love my white shoes 신발 색이 변하는 노래. i love my... 반복"><span class="st s1">S1</span> Pete the Cat: I Love My White Shoes <a class="ytmini" href="https://www.youtube.com/watch?v=-GSnmRZlgc4" target="_blank" rel="noopener" title="유튜브에서 듣기">▶</a></li><li data-step="1" data-theme="S" data-audio="1" data-held="0" data-live="0" data-eng="0" data-q="it&#x27;s raining, it&#x27;s pouring 비 오는 날 동요(마더구스)"><span class="st s1">S1</span> It&#x27;s Raining, It&#x27;s Pouring <a class="ytmini" href="https://www.youtube.com/watch?v=RxbUjmVO5kc" target="_blank" rel="noopener" title="유튜브에서 듣기">▶</a></li><li data-step="1" data-theme="A" data-audio="1" data-held="1" data-live="1" data-eng="1" data-q="old macdonald had a farm 동물 소리 동요. 첫 노래책"><span class="st s1">S1</span> Old MacDonald Had a Farm <a class="ytmini" href="https://www.youtube.com/watch?v=LIWbUjHZFTw" target="_blank" rel="noopener" title="유튜브에서 듣기">▶</a></li><li data-step="1" data-theme="A" data-audio="1" data-held="1" data-live="1" data-eng="1" data-q="polar bear, polar bear, what do you hear? 소리+동물. brown bear 다음"><span class="st s1">S1</span> Polar Bear, Polar Bear, What Do You Hear? <a class="ytmini" href="https://www.youtube.com/watch?v=GaqcR1OLcr4" target="_blank" rel="noopener" title="유튜브에서 듣기">▶</a></li><li data-step="1" data-theme="S" data-audio="1" data-held="1" data-live="1" data-eng="0" data-q="water 물의 여러 모습. 아주 짧음"><span class="st s1">S1</span> Water <a class="ytmini" href="https://www.youtube.com/watch?v=blT52oMuHgw" target="_blank" rel="noopener" title="유튜브에서 듣기">▶</a></li><li data-step="1" data-theme="A" data-audio="1" data-held="1" data-live="1" data-eng="0" data-q="three little kittens 장갑 잃은 고양이 동요(마더구스)"><span class="st s1">S1</span> Three Little Kittens <a class="ytmini" href="https://www.youtube.com/watch?v=JxHoa2Qz5hk" target="_blank" rel="noopener" title="유튜브에서 듣기">▶</a></li><li data-step="1" data-theme="E" data-audio="1" data-held="1" data-live="1" data-eng="0" data-q="lunch 배고픈 생쥐와 색깔 음식"><span class="st s1">S1</span> Lunch <a class="ytmini" href="https://www.youtube.com/watch?v=wjWC_zxWkJE" target="_blank" rel="noopener" title="유튜브에서 듣기">▶</a></li><li data-step="1" data-theme="B" data-audio="1" data-held="1" data-live="1" data-eng="1" data-q="from head to toe 동물 동작 따라하기. 신체"><span class="st s1">S1</span> From Head to Toe <a class="ytmini" href="https://www.youtube.com/watch?v=9xxyZSdYEmM" target="_blank" rel="noopener" title="유튜브에서 듣기">▶</a></li><li data-step="1" data-theme="A" data-audio="1" data-held="1" data-live="1" data-eng="1" data-q="panda bear, panda bear, what do you see? 멸종위기 동물. 같은 패턴"><span class="st s1">S1</span> Panda Bear, Panda Bear, What Do You See? <a class="ytmini" href="https://www.youtube.com/watch?v=kurLaW2b1Yo" target="_blank" rel="noopener" title="유튜브에서 듣기">▶</a></li><li data-step="1" data-theme="L" data-audio="1" data-held="1" data-live="1" data-eng="0" data-q="eating the alphabet 과일·채소 abc"><span class="st s1">S1</span> Eating the Alphabet <a class="ytmini" href="https://www.youtube.com/watch?v=73tb6_i8NDw" target="_blank" rel="noopener" title="유튜브에서 듣기">▶</a></li><li data-step="1" data-theme="E" data-audio="1" data-held="1" data-live="1" data-eng="1" data-q="today is monday 요일+음식 노래"><span class="st s1">S1</span> Today Is Monday <a class="ytmini" href="https://www.youtube.com/watch?v=o2B8_nuo2lQ" target="_blank" rel="noopener" title="유튜브에서 듣기">▶</a></li><li data-step="1" data-theme="N" data-audio="1" data-held="0" data-live="0" data-eng="0" data-q="count! 1~10 동물 세기"><span class="st s1">S1</span> Count! <a class="ytmini" href="https://www.youtube.com/watch?v=Wd6dd15ZspI" target="_blank" rel="noopener" title="유튜브에서 듣기">▶</a></li><li data-step="1" data-theme="N" data-audio="1" data-held="1" data-live="1" data-eng="1" data-q="fish eyes 물고기로 세기+색"><span class="st s1">S1</span> Fish Eyes <a class="ytmini" href="https://www.youtube.com/watch?v=EHCy9HlqloE" target="_blank" rel="noopener" title="유튜브에서 듣기">▶</a></li><li data-step="1" data-theme="B" data-audio="1" data-held="1" data-live="1" data-eng="0" data-q="how do you feel? 감정 표정. 앤서니 브라운"><span class="st s1">S1</span> How Do You Feel? <a class="ytmini" href="https://www.youtube.com/watch?v=yxB3v8PbDEk" target="_blank" rel="noopener" title="유튜브에서 듣기">▶</a></li><li data-step="1" data-theme="A" data-audio="1" data-held="1" data-live="1" data-eng="0" data-pictory="1" data-q="the very busy spider 부지런한 거미의 하루. 반복 문장+동물 소리"><span class="st s1">S1</span> The Very Busy Spider <a class="ytmini" href="https://www.youtube.com/watch?v=TfL0g-XRxnA" target="_blank" rel="noopener" title="유튜브에서 듣기">▶</a></li><li data-step="1" data-theme="E" data-audio="1" data-held="1" data-live="1" data-eng="1" data-pictory="1" data-q="jamberry 딸기·베리 천국. 라임과 리듬"><span class="st s1">S1</span> Jamberry <a class="ytmini" href="https://www.youtube.com/watch?v=G8ay9XbI7DQ" target="_blank" rel="noopener" title="유튜브에서 듣기">▶</a></li><li data-step="1" data-theme="V" data-audio="1" data-held="1" data-live="1" data-eng="0" data-pictory="1" data-q="wheels on the bus 버스 바퀴 노래"><span class="st s1">S1</span> Wheels on the Bus <a class="ytmini" href="https://www.youtube.com/watch?v=alAALJETlS8" target="_blank" rel="noopener" title="유튜브에서 듣기">▶</a></li><li data-step="2" data-theme="A" data-audio="1" data-held="1" data-live="1" data-eng="1" data-q="are you my mother? 엄마 찾기 반복. 질문-답 패턴"><span class="st s2">S2</span> Are You My Mother? <a class="ytmini" href="https://www.youtube.com/watch?v=QdegazRWMv0" target="_blank" rel="noopener" title="유튜브에서 듣기">▶</a></li><li data-step="2" data-theme="S" data-audio="1" data-held="1" data-live="1" data-eng="1" data-q="we&#x27;re going on a bear hunt 의성어·동작 노래. 온몸으로"><span class="st s2">S2</span> We&#x27;re Going on a Bear Hunt <a class="ytmini" href="https://www.youtube.com/watch?v=jw71Al-gxek" target="_blank" rel="noopener" title="유튜브에서 듣기">▶</a></li><li data-step="2" data-theme="K" data-audio="1" data-held="0" data-live="0" data-eng="0" data-q="what&#x27;s up, what&#x27;s down? 위아래로 펼치는 구성. 시선 개념"><span class="st s2">S2</span> What&#x27;s Up, What&#x27;s Down? <a class="ytmini" href="https://www.youtube.com/watch?v=BlntbgBlbjg" target="_blank" rel="noopener" title="유튜브에서 듣기">▶</a></li><li data-step="2" data-theme="A" data-audio="1" data-held="1" data-live="1" data-eng="0" data-q="the big hungry bear 딸기와 곰. 책이 아이에게 말 거는 구성"><span class="st s2">S2</span> The Big Hungry Bear <a class="ytmini" href="https://www.youtube.com/watch?v=IxYzuDsFt9s" target="_blank" rel="noopener" title="유튜브에서 듣기">▶</a></li><li data-step="2" data-theme="N" data-audio="1" data-held="1" data-live="1" data-eng="1" data-q="one fish two fish red fish blue fish 색+숫자+반대말 라임"><span class="st s2">S2</span> One Fish Two Fish Red Fish Blue Fish <a class="ytmini" href="https://www.youtube.com/watch?v=6242xV5LaEM" target="_blank" rel="noopener" title="유튜브에서 듣기">▶</a></li><li data-step="2" data-theme="L" data-audio="1" data-held="1" data-live="1" data-eng="1" data-q="there&#x27;s a wocket in my pocket 엉뚱한 말놀이. 라임"><span class="st s2">S2</span> There&#x27;s a Wocket in My Pocket <a class="ytmini" href="https://www.youtube.com/watch?v=yKWsbc8Gnts" target="_blank" rel="noopener" title="유튜브에서 듣기">▶</a></li><li data-step="2" data-theme="A" data-audio="1" data-held="1" data-live="1" data-eng="0" data-q="the very hungry caterpillar 요일·숫자·성장. 필수"><span class="st s2">S2</span> The Very Hungry Caterpillar <a class="ytmini" href="https://www.youtube.com/watch?v=75NQK-Sm1YY" target="_blank" rel="noopener" title="유튜브에서 듣기">▶</a></li><li data-step="2" data-theme="N" data-audio="1" data-held="1" data-live="1" data-eng="1" data-pictory="1" data-q="pete the cat and his four groovy buttons 단추 4개가 하나씩. 세기+노래"><span class="st s2">S2</span> Pete the Cat and His Four Groovy Buttons <a class="ytmini" href="https://www.youtube.com/watch?v=py8h1Q3UIbY" target="_blank" rel="noopener" title="유튜브에서 듣기">▶</a></li><li data-step="3" data-theme="F" data-audio="1" data-held="1" data-live="1" data-eng="1" data-q="the kissing hand 첫 등원·분리불안 대비. 손바닥 뽀뽀 의식 만들기"><span class="st s3">S3</span> The Kissing Hand <a class="ytmini" href="https://www.youtube.com/watch?v=JJq-K9hGIpA" target="_blank" rel="noopener" title="유튜브에서 듣기">▶</a></li><li data-step="3" data-theme="E" data-audio="1" data-held="1" data-live="1" data-eng="1" data-q="if you give a pig a pancake 연쇄 이야기. 원인-결과"><span class="st s3">S3</span> If You Give a Pig a Pancake <a class="ytmini" href="https://www.youtube.com/watch?v=jGyYwQKheHw" target="_blank" rel="noopener" title="유튜브에서 듣기">▶</a></li><li data-step="3" data-theme="E" data-audio="1" data-held="1" data-live="1" data-eng="1" data-q="if you give a mouse a cookie 연쇄 이야기 대표작"><span class="st s3">S3</span> If You Give a Mouse a Cookie <a class="ytmini" href="https://www.youtube.com/watch?v=wPFowIO0cKE" target="_blank" rel="noopener" title="유튜브에서 듣기">▶</a></li><li data-step="3" data-theme="E" data-audio="1" data-held="1" data-live="1" data-eng="1" data-q="if you give a moose a muffin 같은 패턴 세 번째"><span class="st s3">S3</span> If You Give a Moose a Muffin <a class="ytmini" href="https://www.youtube.com/watch?v=PBIXvlO_RBs" target="_blank" rel="noopener" title="유튜브에서 듣기">▶</a></li><li data-step="3" data-theme="L" data-audio="1" data-held="1" data-live="1" data-eng="0" data-q="the cat in the hat 닥터수스 대표. 라임 긴 편"><span class="st s3">S3</span> The Cat in the Hat <a class="ytmini" href="https://www.youtube.com/watch?v=X5Irl_oWD6M" target="_blank" rel="noopener" title="유튜브에서 듣기">▶</a></li></ul></div>
 
   <div class="tip" style="margin-top:12px">
@@ -1764,6 +1798,7 @@ html.lj-locked body > *:not(#ljLock){visibility:hidden !important}
       tb.classList.toggle('hidden', any === 0);
     });
     empties.style.display = shown === 0 ? 'block' : 'none';
+    if (window.booksFilterChanged) window.booksFilterChanged();
   }
   q.addEventListener('input', apply);
   chips.addEventListener('click', function (e) {
@@ -1773,6 +1808,491 @@ html.lj-locked body > *:not(#ljLock){visibility:hidden !important}
     filter = b.dataset.f;
     apply();
   });
+})();
+</script>
+
+
+<!-- ── 하단 접이식 미니 플레이어 ── -->
+<div id="mini" role="region" aria-label="이어듣기 플레이어" aria-hidden="true">
+  <div class="mrow">
+    <button id="mFold" class="mico" type="button" aria-label="플레이어 접기" title="접기">⌄</button>
+    <div class="minfo">
+      <div class="mtitle" id="mTitle">—</div>
+      <div class="mko" id="mKo"></div>
+      <div class="msub"><span class="mbadge" id="mBadge">S1</span><span class="mtheme" id="mTheme"></span><span class="mpos" id="mPos">0 / 0</span></div>
+    </div>
+    <button id="mPrev" class="mico" type="button" aria-label="이전 음원">⏮</button>
+    <button id="mPlay" class="mico big" type="button" aria-label="일시정지">⏸</button>
+    <button id="mNext" class="mico" type="button" aria-label="다음 음원">⏭</button>
+  </div>
+  <div class="mrow2">
+    <button id="mCont" class="mtog on" type="button" aria-pressed="true">🔁 연속재생 ON</button>
+    <button id="mVid" class="mtog" type="button" aria-pressed="false">🎬 영상 보기</button>
+    <a id="mYt" class="mlink" href="#" target="_blank" rel="noopener">YouTube에서 열기</a>
+    <button id="mClose" class="mtog" type="button" aria-label="플레이어 닫기">✕ 닫기</button>
+  </div>
+  <div class="mmsg" id="mMsg" hidden></div>
+  <div id="mYtBox"><div id="yt" title="유튜브 플레이어"></div></div>
+</div>
+
+<script>
+/* ══════════ 원서 전체 이어듣기 (YouTube IFrame Player API) ══════════
+   슈퍼심플송 사이트와 같은 방식으로 동작한다.
+   · onReady·onStateChange 이벤트만 믿지 않고 0.7초마다 상태를 직접 읽는다(tick).
+   · 로드가 씹히면 다시 걸고, 광고·버퍼링 중에는 건드리지 않는다.
+   · 곡이 끝나면 현재 목록 순서대로 다음 권을 자동 재생한다. */
+(function () {
+  var el = function (id) { return document.getElementById(id); };
+  var cards = Array.prototype.slice.call(document.querySelectorAll('li.card'));
+  var THEME = {A:'동물',B:'몸·감각·감정',C:'색깔·모양',D:'생활·학교·옷',E:'음식',F:'가족·사랑',
+               K:'과학·호기심',L:'알파벳·말놀이',N:'숫자·세기',P:'우정·사회성',S:'자연·계절·날씨',V:'탈것·사물'};
+
+  function vidOf(card) {
+    var a = card.querySelector('a.yt');
+    if (!a) return '';
+    var m = /[?&]v=([A-Za-z0-9_-]{11})/.exec(a.getAttribute('href') || '');
+    return m ? m[1] : '';
+  }
+  function enTitle(card) {
+    var t = card.querySelector('.title');
+    if (!t) return '';
+    var c = t.cloneNode(true);
+    Array.prototype.forEach.call(c.querySelectorAll('span'), function (s) { s.remove(); });
+    return c.textContent.replace(/\s+/g, ' ').trim();
+  }
+  function koNote(card) { var n = card.querySelector('.note'); return n ? n.textContent.trim() : ''; }
+  function themeOf(card) {
+    var c = card.querySelector('.chip');
+    return c ? c.textContent.trim() : (THEME[card.dataset.theme] || '');
+  }
+  function stepOf(card) { return Number(card.dataset.step) || 1; }
+  function itemOf(card) {
+    if (card.__bi !== undefined) return card.__bi;
+    var v = vidOf(card);
+    card.__bi = v ? {vid: v, en: enTitle(card), ko: koNote(card), step: stepOf(card), theme: themeOf(card), card: card} : null;
+    return card.__bi;
+  }
+  var ALL = cards.map(itemOf).filter(Boolean);
+  var BY_VID = {};
+  ALL.forEach(function (it) { BY_VID[it.vid] = it; });
+
+  var queue = [], origQueue = [], qi = -1, qLabel = '';
+  var continuous = true, shuffleOn = false;
+  try { continuous = localStorage.getItem('books.cont.v1') !== 'off'; } catch (e) {}
+  try { shuffleOn = localStorage.getItem('books.shuf.v1') === 'on'; } catch (e) {}
+
+  var ytPlayer = null, apiReady = false, wantVideo = null;
+  var playerMadeAt = 0, everPlayed = false, errStreak = 0;
+  var tickTimer = null, lastT = -1, lastProgressAt = 0, wasPlaying = false;
+  var wantAt = 0, loadTries = 0, lastLoadAt = 0, playTries = 0, lastPlayAt = 0;
+  var endPending = false, hintAt = 0, wakeLock = null;
+
+  function cur() { return queue[qi] || null; }
+  function playerOk() { try { return !!(ytPlayer && typeof ytPlayer.loadVideoById === 'function'); } catch (e) { return false; } }
+  function pstate() { try { return ytPlayer.getPlayerState(); } catch (e) { return -9; } }
+  function pvid() { try { var d = ytPlayer.getVideoData(); return (d && d.video_id) || ''; } catch (e) { return ''; } }
+  function ptime() { try { return ytPlayer.getCurrentTime() || 0; } catch (e) { return -1; } }
+  function pdur() { try { return ytPlayer.getDuration() || 0; } catch (e) { return 0; } }
+
+  function msg(html) {
+    var p = el('mMsg');
+    if (!p) return;
+    if (!html) { p.hidden = true; p.innerHTML = ''; return; }
+    p.hidden = false; p.innerHTML = html;
+  }
+  function setPlayIcon(playing) {
+    var b = el('mPlay');
+    if (!b) return;
+    b.textContent = playing ? '⏸' : '▶';
+    b.setAttribute('aria-label', playing ? '일시정지' : '재생');
+  }
+  function syncPlayIcon() { setPlayIcon(pstate() === 1); }
+
+  function savePrefs() {
+    try {
+      localStorage.setItem('books.cont.v1', continuous ? 'on' : 'off');
+      localStorage.setItem('books.shuf.v1', shuffleOn ? 'on' : 'off');
+    } catch (e) {}
+  }
+  function shuffleArr(a) {
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+
+  /* 화면 꺼짐 방지 — 재생 중일 때만 (지원 기기에서만) */
+  function keepAwake() {
+    try {
+      if (!navigator.wakeLock || document.visibilityState !== 'visible' || wakeLock) return;
+      navigator.wakeLock.request('screen').then(function (w) {
+        wakeLock = w;
+        w.addEventListener('release', function () { wakeLock = null; });
+      }).catch(function () {});
+    } catch (e) {}
+  }
+  function releaseAwake() { try { if (wakeLock) wakeLock.release(); } catch (e) {} wakeLock = null; }
+
+  function loadYT() {
+    if (apiReady) { createPlayer(wantVideo); return; }
+    if (el('ytApi')) return;
+    var s = document.createElement('script');
+    s.id = 'ytApi';
+    s.src = 'https://www.youtube.com/iframe_api';
+    s.onerror = function () { msg('유튜브 플레이어를 불러오지 못했어요. 아래 <b>YouTube에서 열기</b>로 들을 수 있어요.'); };
+    document.head.appendChild(s);
+  }
+  window.onYouTubeIframeAPIReady = function () {
+    apiReady = true;
+    if (wantVideo) createPlayer(wantVideo);
+  };
+
+  function createPlayer(vid) {
+    if (!window.YT || !YT.Player || playerOk()) return;
+    ytPlayer = new YT.Player('yt', {
+      videoId: vid || undefined,
+      host: 'https://www.youtube-nocookie.com',
+      width: '100%', height: '100%',
+      playerVars: {autoplay: 1, playsinline: 1, rel: 0, modestbranding: 1, enablejsapi: 1, origin: location.origin, hl: 'ko'},
+      events: {
+        onReady: function () { playerMadeAt = playerMadeAt || Date.now(); startTicker(); },
+        onStateChange: onYTState,
+        onError: onYTError
+      }
+    });
+    playerMadeAt = Date.now();
+    setPlayIcon(true);
+    startTicker();
+  }
+  function recreatePlayer(vid) {
+    try { if (ytPlayer && ytPlayer.destroy) ytPlayer.destroy(); } catch (e) {}
+    ytPlayer = null;
+    try {
+      var box = el('mYtBox');
+      if (box && !document.getElementById('yt')) {
+        var d = document.createElement('div'); d.id = 'yt'; box.appendChild(d);
+      }
+    } catch (e) {}
+    createPlayer(vid);
+  }
+
+  /* ── 감시 루프 ── */
+  function startTicker() { if (!tickTimer) tickTimer = setInterval(tick, 700); }
+  function stopTicker() { clearInterval(tickTimer); tickTimer = null; }
+
+  function tick() {
+    if (!queue.length || qi < 0) { stopTicker(); return; }
+    var s = cur();
+    if (!s || !playerOk()) return;
+    var now = Date.now();
+    var st = pstate(), vid = pvid(), t = ptime(), d = pdur();
+
+    if (t > lastT + 0.05) { lastProgressAt = now; wasPlaying = true; everPlayed = true; }
+    lastT = t;
+
+    /* (a) 원하는 음원이 아닌 영상이 물려 있다 (광고 포함) */
+    if (vid !== s.vid) {
+      var other = BY_VID[vid];
+      var nextIt = queue.length > 1 ? queue[(qi + 1) % queue.length] : null;
+      if (other && st === 1 && nextIt && other.vid === nextIt.vid) {
+        qi = queue.indexOf(other); render(); return;   /* 스스로 다음 권으로 넘어간 경우 */
+      }
+      var booting = !vid && now - playerMadeAt < 8000;
+      if (!booting && loadTries < 6 && now - wantAt > 6000 && now - lastLoadAt > 3000) {
+        loadTries++; lastLoadAt = now;
+        try { ytPlayer.loadVideoById(s.vid); } catch (e) {}
+        if (loadTries >= 6 && now - hintAt > 25000) {
+          hintAt = now; setPlayIcon(false);
+          msg('다음 음원을 불러오지 못했어요. 아래 <b>YouTube에서 열기</b>로 들을 수 있어요.');
+        }
+      }
+      return;
+    }
+
+    /* (b) 원하는 음원이 물려 있다 */
+    if (st === 0) {                       /* 끝남 — 광고 끝에 잠깐 0이 뜨는 경우가 있어 1.2초 뒤 재확인 */
+      if (d > 30 && t >= d - 2 && !endPending) {
+        endPending = true;
+        setTimeout(afterEnd, 1200);
+      }
+      return;
+    }
+    if (st === -1 || st === 5) {          /* 아직 시작 안 됨(광고 포함) */
+      var idle = now - Math.max(wantAt, lastProgressAt);
+      if (idle > 3500 && playTries < 5 && now - lastPlayAt > 2200) {
+        playTries++; lastPlayAt = now;
+        try { ytPlayer.playVideo(); } catch (e) {}
+      }
+      if (idle > 12000 && now - hintAt > 25000) {
+        hintAt = now;
+        msg('재생이 잠깐 멈췄어요. 아래 <b>▶</b>를 한 번만 눌러 주세요. 그다음 권부터는 자동으로 이어져요.');
+      }
+      return;
+    }
+    if (st === 2) {                       /* 일시정지 — 음원이 바뀐 직후에만 살짝 재생을 걸어 본다 */
+      if (now - wantAt < 9000 && now - lastProgressAt > 2500 && playTries < 4 && now - lastPlayAt > 2500) {
+        playTries++; lastPlayAt = now;
+        try { ytPlayer.playVideo(); } catch (e) {}
+      }
+      return;
+    }
+    if (st === 1) {
+      playTries = 0;
+      if (hintAt) { hintAt = 0; msg(''); }
+      keepAwake();
+    }
+  }
+
+  function afterEnd() {
+    endPending = false;
+    var s = cur();
+    if (!s) return;
+    var st = pstate(), vid = pvid(), t = ptime(), d = pdur();
+    if (st !== 0 || vid !== s.vid) return;      /* 이미 다음 권으로 넘어갔다 */
+    if (d > 30 && t < d - 3) return;            /* 아직 안 끝났다 */
+    if (continuous && queue.length > 1) {
+      nextItem();
+    } else {
+      setPlayIcon(false);
+      msg('이 음원이 끝났어요. <b>다음 ⏭</b>으로 이어 들을 수 있어요.');
+    }
+  }
+
+  function playCurrent() {
+    var s = cur();
+    if (!s) return;
+    errStreak = 0; endPending = false;
+    wantVideo = s.vid;
+    wantAt = Date.now(); loadTries = 0; playTries = 0; lastLoadAt = 0; lastPlayAt = 0;
+    lastT = -1; lastProgressAt = Date.now();
+    if (playerOk()) {
+      try { ytPlayer.loadVideoById(wantVideo); }
+      catch (e) { recreatePlayer(wantVideo); return; }
+      setPlayIcon(true); startTicker();
+      setTimeout(function () {
+        try { if (pstate() !== 1 && pstate() !== 3) ytPlayer.playVideo(); } catch (e) {}
+      }, 800);
+      keepAwake();
+    } else if (ytPlayer) {
+      setTimeout(function () { if (!playerOk()) { stopTicker(); recreatePlayer(wantVideo); } }, 1500);
+    } else if (apiReady) {
+      createPlayer(wantVideo);
+    } else {
+      loadYT();
+    }
+  }
+
+  function onYTState(e) {
+    var st = e && e.data;
+    if (st === 1) { errStreak = 0; setPlayIcon(true); if (hintAt) { hintAt = 0; msg(''); } }
+    else if (st === 2) { setPlayIcon(false); }
+    else if (st === 3) { if (hintAt) { hintAt = 0; msg(''); } }
+    else if (st === 0) {
+      if (queue.length && qi >= 0 && !endPending) { endPending = true; setTimeout(afterEnd, 1200); }
+    }
+    startTicker();
+  }
+
+  function onYTError(e) {
+    var map = {
+      2: '이 영상은 이 화면에서 재생할 수 없어요.',
+      5: '영상 형식 문제로 재생이 안 돼요.',
+      100: '영상이 비공개이거나 삭제됐어요.',
+      101: '올린 사람이 다른 사이트에서의 재생을 막았어요.',
+      150: '올린 사람이 다른 사이트에서의 재생을 막았어요.',
+      153: '이 화면에서는 임베드 재생이 막혀 있어요.'
+    };
+    errStreak++;
+    loadTries = 6;                        /* 이 음원은 더 시도하지 않는다 */
+    endPending = false;
+    var why = map[e && e.data] || '이 영상을 재생할 수 없어요.';
+    if (continuous && errStreak <= 5 && queue.length > 1) {
+      msg(why + ' 다음 권으로 넘어갑니다…');
+      setTimeout(function () { if (errStreak <= 5) nextItem(); }, 1200);
+    } else {
+      msg(why + ' <b>YouTube에서 열기</b>로 들을 수 있어요.');
+      setPlayIcon(false);
+    }
+  }
+
+  /* ── 목록 만들기 ── */
+  function visibleItems() {
+    return cards.filter(function (c) { return !c.classList.contains('hidden'); }).map(itemOf).filter(Boolean);
+  }
+  function listLabel() {
+    var qEl = el('q');
+    var term = (qEl && qEl.value || '').trim();
+    var chip = document.querySelector('#chips button.on');
+    var base = term ? ('⌕ ' + term) : (chip ? chip.textContent.replace(/\s*\d+\s*$/, '').trim() : '현재 목록');
+    return base + ' · ' + visibleItems().length + '권';
+  }
+  function paintListCount() {
+    var n = visibleItems().length;
+    var ln = el('listN');
+    if (ln) ln.textContent = n + '권';
+    var pb = el('playListBtn');
+    if (pb) pb.disabled = n === 0;
+  }
+  window.booksFilterChanged = paintListCount;
+
+  function startQueue(items, label, startItem) {
+    if (!items.length) { msg('이어 들을 음원이 없어요.'); return; }
+    origQueue = items.slice();
+    var q = items.slice(), pos = 0;
+    if (shuffleOn && q.length > 1) {
+      var first = startItem || q[0];
+      q = shuffleArr(q.filter(function (x) { return x !== first; }));
+      q.unshift(first); pos = 0;
+    } else if (startItem) {
+      pos = q.indexOf(startItem);
+      if (pos < 0) { q.unshift(startItem); pos = 0; }
+    }
+    queue = q; qi = pos; qLabel = label;
+    render(); showMini(); msg(''); playCurrent();
+  }
+  function nextItem() {
+    if (!queue.length) return;
+    qi = (qi + 1) % queue.length;
+    errStreak = 0;
+    render(); playCurrent();
+  }
+  function prevItem() {
+    if (!queue.length) return;
+    qi = (qi - 1 + queue.length) % queue.length;
+    errStreak = 0;
+    render(); playCurrent();
+  }
+
+  /* ─ 화면 ── */
+  function render() {
+    var s = cur();
+    if (!s) return;
+    el('mTitle').textContent = s.en;
+    el('mKo').textContent = s.ko || '';
+    el('mBadge').textContent = 'S' + s.step;
+    el('mTheme').textContent = s.theme || '';
+    el('mPos').textContent = (qi + 1) + ' / ' + queue.length;
+    el('mYt').href = 'https://www.youtube.com/watch?v=' + s.vid;
+    Array.prototype.forEach.call(document.querySelectorAll('.card.playing'), function (c) { c.classList.remove('playing'); });
+    if (s.card) s.card.classList.add('playing');
+    syncPlayIcon();
+  }
+
+  function showMini() {
+    el('mini').classList.add('show');
+    el('mini').setAttribute('aria-hidden', 'false');
+    document.body.classList.add('hasmini');
+  }
+  function stopAll() {
+    try { if (playerOk() && ytPlayer.stopVideo) ytPlayer.stopVideo(); } catch (e) {}
+    stopTicker(); releaseAwake();
+    queue = []; origQueue = []; qi = -1; qLabel = '';
+    endPending = false; wantVideo = null; hintAt = 0;
+    el('mini').classList.remove('show');
+    el('mini').setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('hasmini');
+    msg('');
+    Array.prototype.forEach.call(document.querySelectorAll('.card.playing'), function (c) { c.classList.remove('playing'); });
+  }
+
+  function togglePause() {
+    if (!queue.length) { startQueue(visibleItems(), listLabel(), null); return; }
+    if (!playerOk()) { playCurrent(); return; }
+    var st = pstate();
+    if (st === 1) {
+      try { ytPlayer.pauseVideo(); } catch (e) {}
+      setPlayIcon(false); releaseAwake();
+    } else if (st === 0) {
+      playCurrent();
+    } else {
+      wantAt = Date.now(); playTries = 0; lastProgressAt = Date.now();
+      try { ytPlayer.playVideo(); } catch (e) { playCurrent(); }
+      setPlayIcon(true); keepAwake();
+    }
+  }
+
+  function paintToggles() {
+    var c = el('mCont');
+    if (c) {
+      c.textContent = continuous ? '🔁 연속재생 ON' : '➡️ 연속재생 OFF';
+      c.classList.toggle('on', continuous);
+      c.setAttribute('aria-pressed', String(continuous));
+    }
+    var s = el('shufBtn');
+    if (s) {
+      s.classList.toggle('on', shuffleOn);
+      s.setAttribute('aria-pressed', String(shuffleOn));
+      s.textContent = shuffleOn ? '🔀 셔플 ON' : '🔀 셔플';
+    }
+  }
+  function toggleContinuous() { continuous = !continuous; savePrefs(); paintToggles(); }
+  function toggleShuffle() {
+    shuffleOn = !shuffleOn; savePrefs(); paintToggles();
+    if (queue.length > 1) {
+      var c = queue[qi];
+      if (shuffleOn) {
+        var rest = shuffleArr(queue.filter(function (x, i) { return i !== qi; }));
+        queue = [c].concat(rest); qi = 0;
+      } else {
+        var idx = origQueue.indexOf(c);
+        if (idx >= 0) { queue = origQueue.slice(); qi = idx; }
+      }
+      render();
+    }
+  }
+
+  /* ── 버튼 연결 ── */
+  var allBtn = el('playAllBtn');
+  if (allBtn) {
+    allBtn.innerHTML = '▶ 전체 이어듣기 <span class="pn">음원 ' + ALL.length + '권</span>';
+    allBtn.addEventListener('click', function () { startQueue(ALL, '전체 ' + ALL.length + '권', null); });
+  }
+  el('playListBtn').addEventListener('click', function () {
+    var v = visibleItems();
+    if (!v.length) { msg('지금 목록에 음원이 없어요. 필터를 풀어 보세요.'); return; }
+    startQueue(v, listLabel(), null);
+  });
+  el('shufBtn').addEventListener('click', toggleShuffle);
+  el('mPlay').addEventListener('click', togglePause);
+  el('mNext').addEventListener('click', function () { if (queue.length) nextItem(); });
+  el('mPrev').addEventListener('click', function () { if (queue.length) prevItem(); });
+  el('mCont').addEventListener('click', toggleContinuous);
+  el('mClose').addEventListener('click', stopAll);
+  el('mFold').addEventListener('click', function () {
+    var m = el('mini');
+    var folded = m.classList.toggle('fold');
+    el('mFold').textContent = folded ? '⌃' : '⌄';
+    el('mFold').setAttribute('aria-label', folded ? '플레이어 펼치기' : '플레이어 접기');
+  });
+  el('mVid').addEventListener('click', function () {
+    var on = el('mYtBox').classList.toggle('show');
+    el('mVid').classList.toggle('on', on);
+    el('mVid').setAttribute('aria-pressed', String(on));
+    el('mVid').textContent = on ? '🎬 영상 숨기기' : '🎬 영상 보기';
+  });
+
+  /* 카드의 ▶ 음원 듣기 → 이 화면에서 재생(새 창 대신). 현재 목록 순서대로 이어진다. */
+  document.addEventListener('click', function (ev) {
+    var a = ev.target && ev.target.closest ? ev.target.closest('a.yt') : null;
+    if (!a) return;
+    if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey || (ev.button && ev.button !== 0)) return;
+    var card = a.closest('li.card');
+    if (!card) return;
+    var it = itemOf(card);
+    if (!it) return;
+    ev.preventDefault();
+    var vis = visibleItems();
+    if (vis.indexOf(it) === -1) vis = ALL;
+    startQueue(vis, vis === ALL ? ('전체 ' + ALL.length + '권') : listLabel(), it);
+  });
+
+  /* 화면 잠그면 재생도 멈춘다 */
+  var rl = document.getElementById('ljRelock');
+  if (rl) rl.addEventListener('click', function () { stopAll(); });
+
+  paintToggles();
+  paintListCount();
 })();
 </script>
 
