@@ -2024,9 +2024,9 @@ html.lj-locked body > *:not(#ljLock){visibility:hidden !important}
         playTries++; lastPlayAt = now;
         try { ytPlayer.playVideo(); } catch (e) {}
       }
-      if (idle > 12000 && now - hintAt > 25000) {
+      if (idle > 30000 && now - hintAt > 45000) {
         hintAt = now;
-        msg('재생이 잠깐 멈췄어요. 아래 <b>▶</b>를 한 번만 눌러 주세요. 그다음 권부터는 자동으로 이어져요.');
+        msg('음원을 준비하고 있어요(긴 광고일 수 있어요). 잠시 뒤에도 안 나오면 <b>▶</b>를 한 번 눌러 주세요.');
       }
       return;
     }
