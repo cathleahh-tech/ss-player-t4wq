@@ -2291,6 +2291,15 @@ html.lj-locked body > *:not(#ljLock){visibility:hidden !important}
   var rl = document.getElementById('ljRelock');
   if (rl) rl.addEventListener('click', function () { stopAll(); });
 
+  /* 확인용 읽기 전용 상태(사이트 동작에는 영향 없음) */
+  window.booksPlayer = {
+    state: function () { return pstate(); },
+    time: function () { return ptime(); },
+    queueLen: function () { return queue.length; },
+    index: function () { return qi; },
+    current: function () { var s = cur(); return s ? s.en : null; }
+  };
+
   paintToggles();
   paintListCount();
 })();
