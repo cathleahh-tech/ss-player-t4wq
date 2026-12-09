@@ -758,7 +758,7 @@ html.lj-locked body > *:not(#ljLock){visibility:hidden !important}
     <div class="lj-emoji">🧸</div>
     <h2>아이랑 뭐하지</h2>
     <p class="lj-sub">4자리 비밀번호를 눌러 주세요</p>
-    <p class="lj-meta">부산 · 울산 · 경남 312곳</p>
+    <p class="lj-meta">부산 · 울산 · 경남 317곳</p>
     <div id="ljDots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     <p id="ljMsg" role="status"></p>
     <div id="ljKeypad">
@@ -887,9 +887,9 @@ html.lj-locked body > *:not(#ljLock){visibility:hidden !important}
       <details class="hero-more" id="heroMore">
         <summary aria-label="안내와 데이터 기준 보기">?</summary>
         <div class="hero-more-body">
-          <p><b>영유아 <span id="heroTotal">312</span>곳</b> · 체험 클래스 <span id="heroExp">21</span> · 나들이 명소 <span id="heroOut">221</span> · 문화센터 특강 <span id="heroCenter">11</span> · 공공·도서관·육아나눔 <span id="heroPublic">59</span>곳<br />데이터 확인일 <b>2026.12.03</b> · 대상 <b>18개월~6세</b></p>
+          <p><b>영유아 <span id="heroTotal">317</span>곳</b> · 체험 클래스 <span id="heroExp">21</span> · 나들이 명소 <span id="heroOut">226</span> · 문화센터 특강 <span id="heroCenter">11</span> · 공공·도서관·육아나눔 <span id="heroPublic">59</span>곳<br />데이터 확인일 <b>2026.12.10</b> · 대상 <b>18개월~6세</b></p>
           <p>카드 맨 위 색 띠가 지금 예약 상태예요 — 초록 <b>예약 가능 · 잔여 N석</b>, 주황 <b>마감임박</b>, 빨강 <b>예약 마감</b>. 나들이 명소는 좌석 대신 <b>상시 무료 · 유료 입장 · 사전예약</b>으로 표시합니다. 카드 안에는 <b>운영 시간·권장 연령</b>과 <b>프로그램 목록</b>(다가오는 일정 3개 + 더보기)이 바로 떠요.</p>
-          <p>파란 <b>방문 전 정보 확인</b> 배지는 2026-12-03에 네이버지도 저장 리스트 4개에서 새로 담은 <b>173곳</b>이에요. 이름·분류·주소·좌표만 있어서 운영시간·요금은 비어 있고, 카드의 <b>네이버 플레이스</b> 버튼에서 바로 확인할 수 있습니다.</p>
+          <p>파란 <b>방문 전 정보 확인</b> 배지는 2026-12-03 네이버지도 저장 리스트 4개와 2026-12-10 네이버지도 <b>전국 과학관 리스트 157</b>에서 새로 담은 <b>178곳</b>이에요. 이름·분류·주소·좌표만 있어서 운영시간·요금은 비어 있고, 카드의 <b>네이버 플레이스</b> 버튼에서 바로 확인할 수 있습니다.</p>
           <p>운영 시간·요금·휴무일은 바뀔 수 있어요. 방문 전 공식 채널에서 한 번 더 확인해 주세요. 문화센터 일일특강과 공공·도서관 프로그램은 공식 사이트에 공개된 실제 목록이고 정원 마감·폐강될 수 있습니다. 잔여석은 실시간 연동 전 <b>샘플 상태</b>이며 관리자 모드에서 수정할 수 있어요.</p>
           <p>꿀팁은 공개 후기와 공식 안내를 정리한 것이라 방문 전 확인을 권합니다. 신청 내역은 이 브라우저에만 저장됩니다.</p>
         </div>
@@ -1134,7 +1134,7 @@ html.lj-locked body > *:not(#ljLock){visibility:hidden !important}
   "use strict";
 
   /* ------------------------------------------------------------------
-   * 1. 장소 데이터 (2026-12-03 · 312곳 · 인플루언서 꿀팁 + 공공예약/도서관/육아나눔 + 네이버지도 저장 리스트 4개 173곳)
+   * 1. 장소 데이터 (2026-12-10 · 317곳 · 인플루언서 꿀팁 + 공공예약/도서관/육아나눔 + 네이버지도 저장 리스트 4개 173곳 + 전국 과학관 리스트 부울경 5곳)
    * ------------------------------------------------------------------ */
   var PLACES = [
     {
@@ -11541,6 +11541,161 @@ html.lj-locked body > *:not(#ljLock){visibility:hidden !important}
       "description": "경남 밀양의 놀이터이에요. 네이버지도 저장 리스트 '채채맘_전국 숲&모래놀이터 모음집'에서 담은 곳으로, 앱에는 이름·분류·주소·좌표만 있어요. 운영시간·요금·예약 방식은 방문 전 네이버 플레이스에서 확인해 주세요.",
       "emoji": "🌲",
       "bestFor": "숲에서 노는 유아 프로그램",
+      "momTip": "",
+      "nursingRoom": "",
+      "feeInfo": "",
+      "seatStatus": "여유",
+      "seatCount": 0
+    },
+    {
+      "id": "nv-1382731096",
+      "listOnly": true,
+      "region": "부산",
+      "subRegion": "부산 부산진",
+      "name": "LG디스커버리랩 부산",
+      "category": "나들이 명소",
+      "subCategory": "과학관",
+      "ageMinMonths": 18,
+      "ageMaxMonths": 72,
+      "ageLabel": "미취학~초등 · 체험물별 연령·신장 제한 확인",
+      "hours": "",
+      "parkingAndStroller": "",
+      "lat": 35.1708471,
+      "lng": 129.049572,
+      "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=35.1708471,129.049572",
+      "naverPlaceUrl": "https://map.naver.com/p/entry/place/1382731096",
+      "sourceLists": ["전국 과학관 리스트 157"],
+      "officialBookingUrl": "https://map.naver.com/p/entry/place/1382731096",
+      "bookingLabel": "🔗 네이버 플레이스",
+      "address": "부산광역시 부산진구 연지동 353-5",
+      "phone": "",
+      "description": "부산 부산진의 과학관이에요. 네이버지도 저장 리스트 '전국 과학관 리스트 157'에서 담은 곳으로, 앱에는 이름·분류·주소·좌표만 있어요. 운영시간·요금·예약 방식은 방문 전 네이버 플레이스에서 확인해 주세요.",
+      "emoji": "🔬",
+      "bestFor": "AI·로봇 등 미래 기술 체험",
+      "momTip": "",
+      "nursingRoom": "",
+      "feeInfo": "",
+      "seatStatus": "여유",
+      "seatCount": 0
+    },
+    {
+      "id": "nv-1082573099",
+      "listOnly": true,
+      "region": "경남 기타",
+      "subRegion": "경남 함양",
+      "name": "지리산생태체험단지",
+      "category": "나들이 명소",
+      "subCategory": "체험·홍보관",
+      "ageMinMonths": 18,
+      "ageMaxMonths": 72,
+      "ageLabel": "유아~초등 · 숲·계곡 산책 동반",
+      "hours": "",
+      "parkingAndStroller": "",
+      "lat": 35.3803418,
+      "lng": 127.6626414,
+      "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=35.3803418,127.6626414",
+      "naverPlaceUrl": "https://map.naver.com/p/entry/place/1082573099",
+      "sourceLists": ["전국 과학관 리스트 157"],
+      "officialBookingUrl": "https://map.naver.com/p/entry/place/1082573099",
+      "bookingLabel": "🔗 네이버 플레이스",
+      "address": "경상남도 함양군 마천면 강청리 788",
+      "phone": "",
+      "description": "경남 함양의 체험·홍보관이에요. 네이버지도 저장 리스트 '전국 과학관 리스트 157'에서 담은 곳으로, 앱에는 이름·분류·주소·좌표만 있어요. 운영시간·요금·예약 방식은 방문 전 네이버 플레이스에서 확인해 주세요.",
+      "emoji": "🌿",
+      "bestFor": "숲·계곡 생태 체험",
+      "momTip": "",
+      "nursingRoom": "",
+      "feeInfo": "",
+      "seatStatus": "여유",
+      "seatCount": 0
+    },
+    {
+      "id": "nv-11622372",
+      "listOnly": true,
+      "region": "경남 기타",
+      "subRegion": "경남 거제",
+      "name": "옥포대첩기념공원",
+      "category": "나들이 명소",
+      "subCategory": "테마공원",
+      "ageMinMonths": 18,
+      "ageMaxMonths": 72,
+      "ageLabel": "전연령 · 산책·놀이",
+      "hours": "",
+      "parkingAndStroller": "",
+      "lat": 34.9021956,
+      "lng": 128.7140588,
+      "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=34.9021956,128.7140588",
+      "naverPlaceUrl": "https://map.naver.com/p/entry/place/11622372",
+      "sourceLists": ["전국 과학관 리스트 157"],
+      "officialBookingUrl": "https://map.naver.com/p/entry/place/11622372",
+      "bookingLabel": "🔗 네이버 플레이스",
+      "address": "경상남도 거제시 옥포동 산1-1 옥포대첩기념공원",
+      "phone": "",
+      "description": "경남 거제의 테마공원이에요. 네이버지도 저장 리스트 '전국 과학관 리스트 157'에서 담은 곳으로, 앱에는 이름·분류·주소·좌표만 있어요. 운영시간·요금·예약 방식은 방문 전 네이버 플레이스에서 확인해 주세요.",
+      "emoji": "🎡",
+      "bestFor": "역사 산책 + 공원 나들이",
+      "momTip": "",
+      "nursingRoom": "",
+      "feeInfo": "",
+      "seatStatus": "여유",
+      "seatCount": 0
+    },
+    {
+      "id": "nv-1644732987",
+      "listOnly": true,
+      "region": "경남 기타",
+      "subRegion": "경남 거제",
+      "name": "수협효시공원",
+      "category": "나들이 명소",
+      "subCategory": "테마공원",
+      "ageMinMonths": 18,
+      "ageMaxMonths": 72,
+      "ageLabel": "전연령 · 산책",
+      "hours": "",
+      "parkingAndStroller": "",
+      "lat": 34.9295377,
+      "lng": 128.5251473,
+      "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=34.9295377,128.5251473",
+      "naverPlaceUrl": "https://map.naver.com/p/entry/place/1644732987",
+      "sourceLists": ["전국 과학관 리스트 157"],
+      "officialBookingUrl": "https://map.naver.com/p/entry/place/1644732987",
+      "bookingLabel": "🔗 네이버 플레이스",
+      "address": "경상남도 거제시 사등면 창호리 2080",
+      "phone": "",
+      "description": "경남 거제의 테마공원이에요. 네이버지도 저장 리스트 '전국 과학관 리스트 157'에서 담은 곳으로, 앱에는 이름·분류·주소·좌표만 있어요. 운영시간·요금·예약 방식은 방문 전 네이버 플레이스에서 확인해 주세요.",
+      "emoji": "🎡",
+      "bestFor": "바닷가 공원 산책",
+      "momTip": "",
+      "nursingRoom": "",
+      "feeInfo": "",
+      "seatStatus": "여유",
+      "seatCount": 0
+    },
+    {
+      "id": "nv-1789701242",
+      "listOnly": true,
+      "region": "부산",
+      "subRegion": "부산 사하",
+      "name": "부산광역시교육청유아교육진흥원",
+      "category": "나들이 명소",
+      "subCategory": "유아교육",
+      "ageMinMonths": 18,
+      "ageMaxMonths": 72,
+      "ageLabel": "유아(만 3~5세) 중심 · 프로그램별 확인",
+      "hours": "",
+      "parkingAndStroller": "",
+      "lat": 35.05919,
+      "lng": 128.9729159,
+      "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=35.05919,128.9729159",
+      "naverPlaceUrl": "https://map.naver.com/p/entry/place/1789701242",
+      "sourceLists": ["전국 과학관 리스트 157"],
+      "officialBookingUrl": "https://map.naver.com/p/entry/place/1789701242",
+      "bookingLabel": "🔗 네이버 플레이스",
+      "address": "부산광역시 사하구 다대동 1140-1",
+      "phone": "",
+      "description": "부산 사하의 유아교육이에요. 네이버지도 저장 리스트 '전국 과학관 리스트 157'에서 담은 곳으로, 앱에는 이름·분류·주소·좌표만 있어요. 운영시간·요금·예약 방식은 방문 전 네이버 플레이스에서 확인해 주세요.",
+      "emoji": "🧒",
+      "bestFor": "교육청 유아 체험 프로그램",
       "momTip": "",
       "nursingRoom": "",
       "feeInfo": "",
