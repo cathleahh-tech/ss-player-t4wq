@@ -705,6 +705,7 @@
   .detail-sec{display:grid;gap:6px}
   .detail-sec h4{margin:0;font-size:12.5px;color:#6c4bb6;letter-spacing:-.1px}
   .detail-sec p{margin:0;font-size:12.9px;line-height:1.65;color:#4d4358}
+  .detail-rows a{color:var(--brand-deep);font-weight:800;text-decoration:none;border-bottom:1px solid currentColor}
   .detail-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:2px}
   .detail-actions .btn.primary{grid-column:1 / -1}
 </style>
@@ -758,7 +759,7 @@ html.lj-locked body > *:not(#ljLock){visibility:hidden !important}
     <div class="lj-emoji">🧸</div>
     <h2>아이랑 뭐하지</h2>
     <p class="lj-sub">4자리 비밀번호를 눌러 주세요</p>
-    <p class="lj-meta">부산 · 울산 · 경남 317곳</p>
+    <p class="lj-meta">부산 · 울산 · 경남 316곳</p>
     <div id="ljDots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     <p id="ljMsg" role="status"></p>
     <div id="ljKeypad">
@@ -887,9 +888,9 @@ html.lj-locked body > *:not(#ljLock){visibility:hidden !important}
       <details class="hero-more" id="heroMore">
         <summary aria-label="안내와 데이터 기준 보기">?</summary>
         <div class="hero-more-body">
-          <p><b>영유아 <span id="heroTotal">317</span>곳</b> · 체험 클래스 <span id="heroExp">21</span> · 나들이 명소 <span id="heroOut">226</span> · 문화센터 특강 <span id="heroCenter">11</span> · 공공·도서관·육아나눔 <span id="heroPublic">59</span>곳<br />데이터 확인일 <b>2026.12.10</b> · 대상 <b>18개월~6세</b></p>
+          <p><b>영유아 <span id="heroTotal">316</span>곳</b> · 체험 클래스 <span id="heroExp">21</span> · 나들이 명소 <span id="heroOut">225</span> · 문화센터 특강 <span id="heroCenter">11</span> · 공공·도서관·육아나눔 <span id="heroPublic">59</span>곳<br />데이터 확인일 <b>2026.12.10</b> · 대상 <b>18개월~6세</b></p>
           <p>카드 맨 위 색 띠가 지금 예약 상태예요 — 초록 <b>예약 가능 · 잔여 N석</b>, 주황 <b>마감임박</b>, 빨강 <b>예약 마감</b>. 나들이 명소는 좌석 대신 <b>상시 무료 · 유료 입장 · 사전예약</b>으로 표시합니다. 카드 안에는 <b>운영 시간·권장 연령</b>과 <b>프로그램 목록</b>(다가오는 일정 3개 + 더보기)이 바로 떠요.</p>
-          <p>파란 <b>방문 전 정보 확인</b> 배지는 2026-12-03 네이버지도 저장 리스트 4개와 2026-12-10 네이버지도 <b>전국 과학관 리스트 157</b>에서 새로 담은 <b>178곳</b>이에요. 이름·분류·주소·좌표만 있어서 운영시간·요금은 비어 있고, 카드의 <b>네이버 플레이스</b> 버튼에서 바로 확인할 수 있습니다.</p>
+          <p>파란 <b>방문 전 정보 확인</b> 배지는 2026-12-03 네이버지도 저장 리스트 4개와 2026-12-10 네이버지도 <b>전국 과학관 리스트 157</b>에서 새로 담은 <b>177곳</b>이에요. 이름·분류·주소·좌표만 있어서 운영시간·요금은 비어 있고, 카드의 <b>네이버 플레이스</b> 버튼에서 바로 확인할 수 있습니다.</p>
           <p>운영 시간·요금·휴무일은 바뀔 수 있어요. 방문 전 공식 채널에서 한 번 더 확인해 주세요. 문화센터 일일특강과 공공·도서관 프로그램은 공식 사이트에 공개된 실제 목록이고 정원 마감·폐강될 수 있습니다. 잔여석은 실시간 연동 전 <b>샘플 상태</b>이며 관리자 모드에서 수정할 수 있어요.</p>
           <p>꿀팁은 공개 후기와 공식 안내를 정리한 것이라 방문 전 확인을 권합니다. 신청 내역은 이 브라우저에만 저장됩니다.</p>
         </div>
@@ -1134,7 +1135,7 @@ html.lj-locked body > *:not(#ljLock){visibility:hidden !important}
   "use strict";
 
   /* ------------------------------------------------------------------
-   * 1. 장소 데이터 (2026-12-10 · 317곳 · 인플루언서 꿀팁 + 공공예약/도서관/육아나눔 + 네이버지도 저장 리스트 4개 173곳 + 전국 과학관 리스트 부울경 5곳)
+   * 1. 장소 데이터 (2026-12-10 · 316곳 · 인플루언서 꿀팁 + 공공예약/도서관/육아나눔 + 네이버지도 저장 리스트 4개 173곳 + 전국 과학관 리스트 부울경 5곳 중 옥포대첩기념공원 1곳은 옥포아이드림유아숲체험원 카드로 통합)
    * ------------------------------------------------------------------ */
   var PLACES = [
     {
@@ -11422,29 +11423,34 @@ html.lj-locked body > *:not(#ljLock){visibility:hidden !important}
       "subRegion": "경남 거제",
       "name": "옥포아이드림유아숲체험원",
       "category": "나들이 명소",
-      "subCategory": "관람·체험 · 숲·모래놀이터",
+      "subCategory": "관람·체험 · 숲·모래놀이터 · 기념관",
       "ageMinMonths": 18,
       "ageMaxMonths": 72,
       "ageLabel": "유아숲 프로그램은 3~5세 중심 · 상시 산책은 전연령",
-      "hours": "",
-      "parkingAndStroller": "",
+      "hours": "공원·기념관 09:00~18:00 · 주차 09:00~17:30 · 유아숲 프로그램은 예약 운영이라 방문 전 확인",
+      "parkingAndStroller": "공원 무료 주차 · 기념관 입구는 경사로라 유모차 동반 가능, 옥포루 오르막은 차로 이동",
       "lat": 34.900302,
       "lng": 128.7140588,
       "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=34.900302,128.7140588",
       "naverPlaceUrl": "https://map.naver.com/p/entry/place/1732404540",
+      "relatedPlace": {
+        "name": "옥포대첩기념공원",
+        "url": "https://map.naver.com/p/entry/place/11622372"
+      },
       "sourceLists": [
-        "채채맘_전국 숲&모래놀이터 모음집"
+        "채채맘_전국 숲&모래놀이터 모음집",
+        "전국 과학관 리스트 157"
       ],
       "officialBookingUrl": "https://map.naver.com/p/entry/place/1732404540",
       "bookingLabel": "🔗 네이버 플레이스",
-      "address": "경상남도 거제시 옥포동 산1-1 옥포대첩기념공원",
-      "phone": "",
-      "description": "경남 거제의 관람·체험이에요. 네이버지도 저장 리스트 '채채맘_전국 숲&모래놀이터 모음집'에서 담은 곳으로, 앱에는 이름·분류·주소·좌표만 있어요. 운영시간·요금·예약 방식은 방문 전 네이버 플레이스에서 확인해 주세요.",
+      "address": "경상남도 거제시 팔랑포2길 87 (옥포동 산1-1 · 옥포대첩기념공원 내)",
+      "phone": "055-639-4353",
+      "description": "옥포대첩기념공원 안에 1만㎡ 규모로 조성된 유아숲체험원이에요. 야외 데크학습장·모래놀이터·밧줄그물암벽 등 10종 놀이시설과 숲 둘레길이 있고, 같은 공원에 옥포대첩기념관(전시관)·기념탑·옥포루 전망대가 있어 숲놀이와 역사 산책을 한 번에 할 수 있어요. 공원 쪽 정보는 네이버 플레이스 '옥포대첩기념공원'(map.naver.com/p/entry/place/11622372)에서도 볼 수 있어요.",
       "emoji": "🌲",
-      "bestFor": "숲에서 노는 유아 프로그램",
-      "momTip": "",
+      "bestFor": "유아숲·모래놀이 + 기념관 역사 산책",
+      "momTip": "월요일은 공원·기념관 모두 휴관이라 화~일요일에 가고, 기념관 1층 어린이체험학습실은 아이가 전시에 지루해할 때 들르기 좋아요. 유아숲 프로그램은 거제시 산림녹지과(055-639-4353)로 시기와 신청 방법을 확인하세요.",
       "nursingRoom": "",
-      "feeInfo": "",
+      "feeInfo": "공원·기념관 입장료 무료 · 주차 무료",
       "seatStatus": "여유",
       "seatCount": 0
     },
@@ -11603,37 +11609,6 @@ html.lj-locked body > *:not(#ljLock){visibility:hidden !important}
       "description": "경남 함양의 체험·홍보관이에요. 네이버지도 저장 리스트 '전국 과학관 리스트 157'에서 담은 곳으로, 앱에는 이름·분류·주소·좌표만 있어요. 운영시간·요금·예약 방식은 방문 전 네이버 플레이스에서 확인해 주세요.",
       "emoji": "🌿",
       "bestFor": "숲·계곡 생태 체험",
-      "momTip": "",
-      "nursingRoom": "",
-      "feeInfo": "",
-      "seatStatus": "여유",
-      "seatCount": 0
-    },
-    {
-      "id": "nv-11622372",
-      "listOnly": true,
-      "region": "경남 기타",
-      "subRegion": "경남 거제",
-      "name": "옥포대첩기념공원",
-      "category": "나들이 명소",
-      "subCategory": "테마공원",
-      "ageMinMonths": 18,
-      "ageMaxMonths": 72,
-      "ageLabel": "전연령 · 산책·놀이",
-      "hours": "",
-      "parkingAndStroller": "",
-      "lat": 34.9021956,
-      "lng": 128.7140588,
-      "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=34.9021956,128.7140588",
-      "naverPlaceUrl": "https://map.naver.com/p/entry/place/11622372",
-      "sourceLists": ["전국 과학관 리스트 157"],
-      "officialBookingUrl": "https://map.naver.com/p/entry/place/11622372",
-      "bookingLabel": "🔗 네이버 플레이스",
-      "address": "경상남도 거제시 옥포동 산1-1 옥포대첩기념공원",
-      "phone": "",
-      "description": "경남 거제의 테마공원이에요. 네이버지도 저장 리스트 '전국 과학관 리스트 157'에서 담은 곳으로, 앱에는 이름·분류·주소·좌표만 있어요. 운영시간·요금·예약 방식은 방문 전 네이버 플레이스에서 확인해 주세요.",
-      "emoji": "🎡",
-      "bestFor": "역사 산책 + 공원 나들이",
       "momTip": "",
       "nursingRoom": "",
       "feeInfo": "",
@@ -12185,6 +12160,7 @@ html.lj-locked body > *:not(#ljLock){visibility:hidden !important}
       detailRow("🍼", "수유실 · 기저귀교환대", p.nursingRoom) +
       detailRow("🅿️", "주차 · 유모차", p.parkingAndStroller) +
       detailRow("📍", "주소", p.address) +
+      (p.relatedPlace ? '<div class="detail-row"><span class="ico" aria-hidden="true">🏛️</span><span><b>같은 곳에</b><a href="' + escapeHtml(p.relatedPlace.url) + '" target="_blank" rel="noopener">' + escapeHtml(p.relatedPlace.name) + ' · 네이버 플레이스</a></span></div>' : "") +
       detailRow("☎️", "문의", p.phone) +
     '</div>';
     if (p.momTip) {
