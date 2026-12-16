@@ -7,7 +7,7 @@
  *    → 캐시에 남아 월요일 자동 갱신이 가려지는 일이 없다.
  *  - 아이콘·manifest 같은 정적 자산만 캐시 우선 + 뒤에서 조용히 갱신.
  */
-const VERSION = 'sf-pwa-v2';
+const VERSION = 'sf-pwa-v3';
 const SHELL = VERSION + '-shell';
 
 const PRECACHE = [
