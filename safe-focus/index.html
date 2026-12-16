@@ -406,6 +406,24 @@
   .input-with-btn .btn { flex: 0 0 auto; white-space: nowrap; }
   .input-with-btn .btn.is-saved { border-color: #86efac; background: #f0fdf4; color: #15803d; }
 
+  /* 점검자(내 이름) — STEP 1 맨 위 */
+  .inspector-top {
+    background: linear-gradient(180deg, #eff6ff 0%, #f8fbff 100%);
+    border: 1px solid #cddcf5;
+    border-radius: 12px;
+    padding: 12px 14px 13px;
+    margin-bottom: 12px;
+    min-width: 0;
+  }
+  .inspector-top .form-group { gap: 6px; }
+  .inspector-top .form-group label { font-size: 12.5px; font-weight: 700; color: var(--brand-900); }
+  .inspector-top .input-with-btn input { font-weight: 600; }
+  @media (max-width: 640px) {
+    .inspector-top { padding: 11px 11px 12px; margin-bottom: 11px; }
+    .inspector-top .input-with-btn { gap: 6px; }
+    .inspector-top .input-with-btn .btn { padding-left: 9px; padding-right: 9px; }
+  }
+
   /* STEP 2: 사진 + 위험요인 */
   .photo-zone { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
   .photo-btn { padding: 13px 16px; font-size: 14.5px; width: 100%; }
@@ -921,6 +939,39 @@ html.sf-locked body > *:not(#sfLock){visibility:hidden !important}
 #sfLock .sf-foot{font-size:11px;color:#9aa6b8;margin:11px 0 0;line-height:1.5}
 @keyframes sfShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
 #sfLock .sf-card.sf-shake{animation:sfShake .34s}
+
+/* ── 주간일정 암호 입력 (sfPass) ── */
+#sfPass{position:fixed;inset:0;z-index:2147483650;display:flex;align-items:center;justify-content:center;
+  padding:22px 18px;box-sizing:border-box;background:rgba(15,23,42,.44);text-align:center;
+  color:#0f172a;font-size:15px;line-height:1.45;
+  font-family:'Pretendard','Noto Sans KR','Malgun Gothic',-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+  -webkit-text-size-adjust:100%}
+#sfPass[hidden]{display:none}
+#sfPass *{box-sizing:border-box}
+#sfPass .sfp-card{width:100%;max-width:342px;background:#fff;border:1px solid #dbe4f0;border-radius:20px;
+  box-shadow:0 22px 54px rgba(15,23,42,.3);padding:22px 20px 17px}
+#sfPass .sfp-emoji{font-size:26px;line-height:1}
+#sfPass h3{font-size:16px;margin:8px 0 4px;letter-spacing:-.4px;font-weight:800;color:#0f172a}
+#sfPass .sfp-sub{font-size:12px;color:#64748b;margin:0 0 14px;line-height:1.5}
+#sfPass .sfp-input{width:100%;height:47px;border:1.5px solid #cdd8e8;border-radius:13px;padding:0 12px;
+  font-size:16px;font-family:inherit;color:#0f172a;background:#f9fbfe;outline:none;text-align:center;
+  letter-spacing:.6px;box-sizing:border-box}
+#sfPass .sfp-input:focus{border-color:#1d4ed8;background:#fff}
+#sfPass .sfp-msg{min-height:17px;font-size:11.5px;font-weight:700;color:#c0392b;margin:7px 0 0;line-height:1.45}
+#sfPass .sfp-msg.sfp-info{color:#475569;font-weight:600}
+#sfPass .sfp-row{display:flex;gap:8px;margin:12px 0 0}
+#sfPass .sfp-row button{flex:1;height:44px;border-radius:13px;font-family:inherit;font-size:14px;
+  font-weight:800;cursor:pointer;border:1px solid #dbe4f0;background:#f1f5fb;color:#334155;
+  transition:background .12s;-webkit-tap-highlight-color:transparent}
+#sfPass .sfp-row button.sfp-ok{background:#1d4ed8;border-color:#1d4ed8;color:#fff}
+#sfPass .sfp-row button:active{transform:scale(.985)}
+#sfPass .sfp-row button:disabled{opacity:.55;cursor:default}
+#sfPass .sfp-show{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:#64748b;
+  font-weight:600;margin:11px 0 0}
+#sfPass .sfp-show input{width:15px;height:15px;accent-color:#1d4ed8;margin:0}
+@keyframes sfpShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+#sfPass .sfp-card.sfp-shake{animation:sfpShake .34s}
+@media print{#sfPass{display:none !important}}
 </style>
 </head>
 <body>
@@ -948,19 +999,40 @@ html.sf-locked body > *:not(#sfLock){visibility:hidden !important}
       <button type="button" class="sf-del" data-k="del" aria-label="한 자리 지우기">⌫</button>
     </div>
     <label class="sf-remember"><input type="checkbox" id="sfRemember" checked> 이 기기에서 기억하기</label>
-    <p class="sf-foot">주간 검사일정은 비밀번호로 암호화되어 있어요.<br>사내 시스템 일정은 이 브라우저에만 저장됩니다.</p>
+    <p class="sf-foot">주간 검사일정은 암호로 잠겨 있어요.<br>사내 시스템 일정은 이 브라우저에만 저장됩니다.</p>
+  </div>
+</div>
+
+<div id="sfPass" hidden role="dialog" aria-modal="true" aria-labelledby="sfPassTitle">
+  <div class="sfp-card" id="sfPassCard">
+    <div class="sfp-emoji">🔐</div>
+    <h3 id="sfPassTitle">주간일정 암호 입력</h3>
+    <p class="sfp-sub" id="sfPassSub">기기당 최초 1회만 입력하면, 이 기기에서는 다시 묻지 않아요</p>
+    <input type="password" class="sfp-input" id="sfPassInput" autocomplete="off" autocapitalize="off"
+      autocorrect="off" spellcheck="false" maxlength="64" placeholder="주간일정 암호"
+      aria-label="주간일정 암호">
+    <p class="sfp-msg" id="sfPassMsg" role="status"></p>
+    <div class="sfp-row">
+      <button type="button" id="sfPassLater">나중에</button>
+      <button type="button" class="sfp-ok" id="sfPassOk">확인</button>
+    </div>
+    <label class="sfp-show"><input type="checkbox" id="sfPassShow"> 암호 보기</label>
   </div>
 </div>
 <script>
 (function () {
-  var PASS = '3934';
-  var KEY = 'safeFocusLock.v1';
+  var PASS = '3934';                      // 화면 잠금용 4자리
+  var KEY = 'safeFocusLock.v1';           // 화면 잠금 기억
+  var PKEY = 'safeFocusSchedPass.v1';     // 주간일정 복호화 암호 (기기에만)
   var SCHED_URL = './schedule.enc.json';
   var buf = '';
   var html = document.documentElement;
   var lock, card, msg, remember, dots;
+  var passBox, passCard, passInput, passMsg, passOk, passLater, passShow;
 
   function $(id) { return document.getElementById(id); }
+
+  // ---------- 화면 잠금 ----------
   function paint() { dots.forEach(function (d, i) { d.classList.toggle('on', i < buf.length); }); }
   function show() {
     html.classList.add('sf-locked');
@@ -1006,27 +1078,106 @@ html.sf-locked body > *:not(#sfLock){visibility:hidden !important}
       { name: 'PBKDF2', salt: b64ToBytes(enc.kdf.salt), iterations: enc.kdf.iterations, hash: 'SHA-256' },
       base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
   }
+  async function fetchEnc() {
+    var res = await fetch(SCHED_URL + '?t=' + Date.now(), { cache: 'no-store' });
+    if (!res.ok) return null;
+    return await res.json();
+  }
+  async function decryptSched(pw, enc) {
+    var key = await deriveKey(pw, enc);
+    var plain = await crypto.subtle.decrypt(
+      { name: 'AES-GCM', iv: b64ToBytes(enc.iv), tagLength: 128 }, key, b64ToBytes(enc.ct));
+    var sched = JSON.parse(new TextDecoder().decode(plain));
+    if (!sched || !Array.isArray(sched.entries) || !Array.isArray(sched.weekDates)) throw new Error('형식 오류');
+    return sched;
+  }
+  function applySched(sched, force) {
+    var cur = (typeof loadWeeklySched === 'function') ? loadWeeklySched() : null;
+    var curAt = cur && cur.loadedAt ? Date.parse(cur.loadedAt) : NaN;
+    var newAt = sched.loadedAt ? Date.parse(sched.loadedAt) : NaN;
+    if (!force && cur && !isNaN(curAt) && !isNaN(newAt) && curAt >= newAt) return false;
+    if (typeof saveWeeklySched === 'function') saveWeeklySched(sched);
+    if (typeof initWeeklySched === 'function') initWeeklySched();
+    if (typeof toast === 'function') {
+      toast('📅 이번 주 일정 ' + sched.entries.length + '건을 ' + (force ? '새로 ' : '') + '불러왔어요');
+    }
+    return true;
+  }
+
+  // ---------- 주간일정 암호 (기기당 최초 1회) ----------
+  function schedPass() { try { return localStorage.getItem(PKEY) || ''; } catch (e) { return ''; } }
+  function setSchedPass(v) {
+    try { if (v) localStorage.setItem(PKEY, v); else localStorage.removeItem(PKEY); } catch (e) {}
+  }
+  function setPassMsg(text, kind) {
+    if (!passMsg) return;
+    passMsg.textContent = text || '';
+    passMsg.className = 'sfp-msg' + (kind === 'info' ? ' sfp-info' : '');
+  }
+  function openPass(reason) {
+    if (!passBox) return;
+    if (reason === 'stale') {
+      setPassMsg('이 기기에 저장된 암호로 열리지 않았어요. 암호를 다시 넣어 주세요.', 'info');
+    } else if (reason === 'manual') {
+      setPassMsg('새 암호를 입력하면 이 기기에 저장돼요.', 'info');
+    } else {
+      setPassMsg('', 'info');
+    }
+    passBox.hidden = false;
+    passBox.setAttribute('aria-hidden', 'false');
+    var f = passInput;
+    setTimeout(function () { try { f.focus(); } catch (e) {} }, 40);
+  }
+  function closePass() {
+    if (!passBox) return;
+    passBox.hidden = true;
+    passBox.setAttribute('aria-hidden', 'true');
+    setPassMsg('');
+  }
+  async function submitPass() {
+    var pw = passInput ? passInput.value : '';
+    if (!pw) { setPassMsg('암호를 입력해 주세요.'); return; }
+    passOk.disabled = true; passLater.disabled = true;
+    setPassMsg('확인하는 중…', 'info');
+    try {
+      var enc = await fetchEnc();
+      if (!enc) { setPassMsg('일정 파일을 받지 못했어요. 잠시 뒤 다시 시도해 주세요.'); return; }
+      var sched;
+      try {
+        sched = await decryptSched(pw, enc);
+      } catch (e) {
+        passCard.classList.add('sfp-shake');
+        setTimeout(function () { passCard.classList.remove('sfp-shake'); }, 420);
+        setPassMsg('암호가 맞지 않아요. 다시 확인해 주세요.');
+        try { passInput.select(); } catch (e2) {}
+        return;
+      }
+      setSchedPass(pw);
+      passInput.value = '';
+      closePass();
+      applySched(sched, true);
+    } catch (e) {
+      setPassMsg('확인하는 중 문제가 생겼어요. 잠시 뒤 다시 시도해 주세요.');
+    } finally {
+      passOk.disabled = false; passLater.disabled = false;
+    }
+  }
   async function loadSchedule(force) {
     if (!(window.crypto && crypto.subtle)) return;
+    var enc;
+    try { enc = await fetchEnc(); } catch (e) {
+      if (window.console) console.warn('[safe-focus] 주간일정 파일을 받지 못했어요', e);
+      return;
+    }
+    if (!enc) return;
+    var pw = schedPass();
+    if (!pw) { openPass('first'); return; }
     try {
-      var res = await fetch(SCHED_URL + '?t=' + Date.now(), { cache: 'no-store' });
-      if (!res.ok) return;
-      var enc = await res.json();
-      var key = await deriveKey(PASS, enc);
-      var plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64ToBytes(enc.iv), tagLength: 128 }, key, b64ToBytes(enc.ct));
-      var sched = JSON.parse(new TextDecoder().decode(plain));
-      if (!sched || !Array.isArray(sched.entries) || !Array.isArray(sched.weekDates)) return;
-      var cur = (typeof loadWeeklySched === 'function') ? loadWeeklySched() : null;
-      var curAt = cur && cur.loadedAt ? Date.parse(cur.loadedAt) : NaN;
-      var newAt = sched.loadedAt ? Date.parse(sched.loadedAt) : NaN;
-      if (!force && cur && !isNaN(curAt) && !isNaN(newAt) && curAt >= newAt) return;
-      if (typeof saveWeeklySched === 'function') saveWeeklySched(sched);
-      if (typeof initWeeklySched === 'function') initWeeklySched();
-      if (typeof toast === 'function') {
-        toast('📅 이번 주 일정 ' + sched.entries.length + '건을 ' + (force ? '새로 ' : '') + '불러왔어요');
-      }
+      var sched = await decryptSched(pw, enc);
+      applySched(sched, force);
     } catch (e) {
       if (window.console) console.warn('[safe-focus] 주간일정 자동 불러오기 실패', e);
+      openPass('stale');
     }
   }
 
@@ -1048,6 +1199,19 @@ html.sf-locked body > *:not(#sfLock){visibility:hidden !important}
       else if (ev.key === 'Backspace') { buf = buf.slice(0, -1); paint(); }
     });
 
+    passBox = $('sfPass'); passCard = $('sfPassCard'); passInput = $('sfPassInput');
+    passMsg = $('sfPassMsg'); passOk = $('sfPassOk'); passLater = $('sfPassLater');
+    passShow = $('sfPassShow');
+    if (passOk) passOk.addEventListener('click', function () { submitPass(); });
+    if (passLater) passLater.addEventListener('click', function () { closePass(); });
+    if (passInput) passInput.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Enter') { ev.preventDefault(); submitPass(); }
+      else if (ev.key === 'Escape') { closePass(); }
+    });
+    if (passShow) passShow.addEventListener('change', function () {
+      passInput.type = passShow.checked ? 'text' : 'password';
+    });
+
     if (rememberKey()) { hide(); loadSchedule(false); }
     else show();
   });
@@ -1057,7 +1221,13 @@ html.sf-locked body > *:not(#sfLock){visibility:hidden !important}
       try { localStorage.removeItem(KEY); } catch (e) {}
       if (lock) show(); else { html.classList.add('sf-locked'); }
     },
-    refresh: function (force) { return loadSchedule(force !== false); }
+    refresh: function (force) { return loadSchedule(force !== false); },
+    askPass: function () { openPass('manual'); },
+    resetPass: function () {
+      setSchedPass('');
+      if (passInput) { passInput.value = ''; }
+      openPass('manual');
+    }
   };
 })();
 </script>
@@ -1109,6 +1279,17 @@ html.sf-locked body > *:not(#sfLock){visibility:hidden !important}
         <span class="save-pill">내 브라우저에만 저장</span>
       </div>
 
+      <!-- 점검자(내 이름) — STEP 1 맨 위 고정 -->
+      <div class="inspector-top">
+        <div class="form-group">
+          <label for="commonInspector">점검자(신청자/평가자/리더)</label>
+          <div class="input-with-btn">
+            <input type="text" id="commonInspector" placeholder="성명 입력" autocomplete="name" oninput="syncAll()">
+            <button type="button" class="btn btn-subtle btn-mini" id="myNameSaveBtn" onclick="saveMyName()" title="내 이름을 이 기기에 저장 (초기화해도 유지)">💾 내 이름 저장</button>
+          </div>
+        </div>
+      </div>
+
       <!-- 주간 검사일정 엑셀(.xlsx) 연동 -->
       <div class="weekly-sched" id="weeklySchedPanel">
         <div class="ws-head">
@@ -1118,6 +1299,7 @@ html.sf-locked body > *:not(#sfLock){visibility:hidden !important}
           </div>
           <div class="ws-actions">
             <button type="button" class="btn btn-subtle btn-mini" onclick="SF_LOCK.refresh(true)">🔄 일정 새로고침</button>
+            <button type="button" class="btn btn-subtle btn-mini" onclick="SF_LOCK.resetPass()" title="주간일정 암호를 다시 입력하거나 바꿉니다">🔑 암호 재설정</button>
             <label class="btn btn-subtle btn-mini ws-upload" for="weeklySchedFile">
               📅 주간 검사일정 엑셀(.xlsx) 불러오기
               <input type="file" id="weeklySchedFile" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" onchange="handleWeeklySchedFile(event)">
@@ -1126,7 +1308,7 @@ html.sf-locked body > *:not(#sfLock){visibility:hidden !important}
           </div>
         </div>
         <div class="ws-body" id="weeklySchedBody">
-          <div class="ws-empty">📅 주간검사일정 엑셀(.xlsx)을 불러오면 월·화·수·목·금 출장 사업장·날짜·검사자를 버튼 한 번으로 채울 수 있어요. 비밀번호로 잠금을 풀면 이번 주 일정이 자동으로 들어와요. 불러온 일정은 이 브라우저에만 저장돼요.</div>
+          <div class="ws-empty">📅 주간검사일정 엑셀(.xlsx)을 불러오면 월·화·수·목·금 출장 사업장·날짜·검사자를 버튼 한 번으로 채울 수 있어요. 잠금을 풀면 이번 주 일정이 자동으로 들어와요. 주간일정 암호는 기기마다 처음 한 번만 넣으면 돼요. 불러온 일정은 이 브라우저에만 저장돼요.</div>
         </div>
       </div>
 
@@ -1148,13 +1330,6 @@ html.sf-locked body > *:not(#sfLock){visibility:hidden !important}
         <div class="form-group">
           <label for="commonCompany">사업장명 (작업공간)</label>
           <input type="text" id="commonCompany" placeholder="사업장명 입력" oninput="syncAll()">
-        </div>
-        <div class="form-group">
-          <label for="commonInspector">점검자(신청자/평가자/리더)</label>
-          <div class="input-with-btn">
-            <input type="text" id="commonInspector" placeholder="성명 입력" autocomplete="name" oninput="syncAll()">
-            <button type="button" class="btn btn-subtle btn-mini" id="myNameSaveBtn" onclick="saveMyName()" title="내 이름을 이 기기에 저장 (초기화해도 유지)">💾 내 이름 저장</button>
-          </div>
         </div>
         <div class="form-group">
           <label for="commonPartner">동행자 (2인 1조 부검사자)</label>
