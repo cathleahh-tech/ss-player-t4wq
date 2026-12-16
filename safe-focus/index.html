@@ -6,6 +6,27 @@
 <meta name="color-scheme" content="light">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
+<!-- ── PWA(홈 화면에 설치해 앱처럼) — 화면·서식은 건드리지 않는 head 전용 설정 ── -->
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="theme-color" content="#1e3a8a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="안전뚝딱">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<script>
+/* 서비스 워커 등록 — 설치·오프라인 실행 담당. 페이지 동작/배치는 그대로 둔다. */
+(function () {
+  if (!('serviceWorker' in navigator)) return;
+  if (!/^https?:$/.test(location.protocol)) return; // file:// 로 열었을 때는 조용히 건너뜀
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(function (e) {
+      if (window.console) console.warn('[safe-focus] 서비스 워커 등록 실패', e);
+    });
+  });
+})();
+</script>
 <title>Safe-Focus : 출장안전 뚝딱!</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -900,6 +921,24 @@
       -webkit-print-color-adjust: exact;
       print-color-adjust: exact;
     }
+  }
+  /* ── 화면 맨 아래 안내 문구 — 인쇄·6종 PDF에는 나오지 않음 ── */
+  .sf-footer-note {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 0 20px 26px;
+    text-align: center;
+    font-size: 11.5px;
+    font-weight: 500;
+    line-height: 1.6;
+    letter-spacing: -.1px;
+    color: #94a3b8;
+  }
+  @media (max-width: 640px) {
+    .sf-footer-note { padding: 0 12px 22px; font-size: 11px; }
+  }
+  @media print {
+    .sf-footer-note { display: none !important; }
   }
 </style>
 <script>(function(){var ok=false;try{ok=localStorage.getItem('safeFocusLock.v1')==='ok';}catch(e){}if(!ok)document.documentElement.className+=' sf-locked';})();</script>
@@ -1937,6 +1976,9 @@ html.sf-locked body > *:not(#sfLock){visibility:hidden !important}
   </div>
 
 </div>
+
+<!-- 화면 맨 아래 안내(인쇄·PDF에는 나오지 않음) -->
+<div class="no-print sf-footer-note">Safe-Focus : 출장안전 뚝딱! · 무단 수정 및 재배포 금지</div>
 
 <!-- ==================== 서명 패드 모달 ==================== -->
 <div id="sigModal" class="modal-backdrop">
