@@ -1,0 +1,3267 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Safe-Focus : 출장안전 뚝딱!</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* ── 서류(원본 6종 양식) 전용 — 값 고정 ── */
+    --ink-color: #102a6b;
+    --doc-font: 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+
+    /* ── UI 토큰 ── */
+    --bg: #f4f6f9;
+    --surface: #ffffff;
+    --line: #e2e8f0;
+    --line-strong: #cbd5e1;
+    --navy-900: #0f172a;
+    --navy-800: #1e293b;
+    --brand-900: #1e3a8a;
+    --brand-700: #1d4ed8;
+    --brand-50: #eff6ff;
+    --text: #0f172a;
+    --text-2: #475569;
+    --muted: #64748b;
+    --app-font: 'Pretendard', 'Noto Sans KR', 'Malgun Gothic', -apple-system, BlinkMacSystemFont, sans-serif;
+    --title-font: 'Pretendard', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: var(--app-font);
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  /* ============ 상단 컨트롤 대시보드 (인쇄 시 숨김) ============ */
+  .no-print {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 24px 20px 8px;
+  }
+
+  .app-header {
+    background: linear-gradient(135deg, #0f172a 0%, #17253c 55%, #1e293b 100%);
+    border: 1px solid #1e293b;
+    border-radius: 16px;
+    padding: 20px 24px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 18px;
+    margin-bottom: 18px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.10), 0 16px 32px -24px rgba(15, 23, 42, 0.70);
+  }
+
+  .brand { display: flex; align-items: center; gap: 14px; min-width: 0; }
+
+  .brand-icon {
+    flex: 0 0 auto;
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    border: 1px solid rgba(147, 197, 253, 0.35);
+    background: rgba(147, 197, 253, 0.10);
+    color: #93c5fd;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .brand-icon svg { width: 22px; height: 22px; display: block; }
+
+  .brand-text { min-width: 0; }
+
+  .app-title .eyebrow {
+    display: block;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    color: #7da2d6;
+    margin-bottom: 3px;
+  }
+  .app-title h1 {
+    margin: 0;
+    font-family: var(--title-font);
+    font-size: 21px;
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: -0.4px;
+    color: #f8fafc;
+  }
+  .app-title p {
+    margin: 4px 0 0;
+    font-size: 12.5px;
+    font-weight: 400;
+    color: #94a3b8;
+    line-height: 1.45;
+  }
+
+  .header-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+
+  /* ── 버튼: 플랫 · 모던 ── */
+  .btn {
+    font-family: var(--app-font);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: -0.1px;
+    line-height: 1.15;
+    border: 1px solid var(--line-strong);
+    border-radius: 9px;
+    padding: 10px 15px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    color: var(--text);
+    background: #fff;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+  .btn:hover { background: #f8fafc; border-color: #94a3b8; }
+  .btn:active { background: #f1f5f9; }
+  .btn:focus-visible { outline: 2px solid var(--brand-700); outline-offset: 2px; }
+  .btn svg { width: 16px; height: 16px; flex: 0 0 auto; }
+
+  .btn-primary { background: var(--brand-900); border-color: var(--brand-900); color: #ffffff; }
+  .btn-primary:hover { background: #1e40af; border-color: #1e40af; color: #ffffff; }
+  .btn-primary:active { background: #1e3a8a; }
+
+  /* 어두운 헤더 안에서는 흰색 버튼이 또렷하다 */
+  .app-header .btn-primary {
+    background: #ffffff;
+    border-color: #ffffff;
+    color: var(--navy-900);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+  }
+  .app-header .btn-primary:hover { background: #e8eef8; border-color: #e8eef8; color: var(--navy-900); }
+  .app-header .btn-primary:active { background: #dbe5f3; }
+
+  .btn-subtle { background: #ffffff; border-color: var(--line); color: var(--text-2); }
+  .btn-subtle:hover { background: #f8fafc; border-color: #94a3b8; color: var(--text); }
+
+  .btn-danger { background: #ffffff; border-color: var(--line); color: #b91c1c; }
+  .btn-danger:hover { background: #fef2f2; border-color: #fca5a5; color: #991b1b; }
+
+  .btn-dark {
+    background: rgba(255, 255, 255, 0.06);
+    border-color: rgba(255, 255, 255, 0.20);
+    color: #e2e8f0;
+  }
+  .btn-dark:hover { background: rgba(255, 255, 255, 0.13); border-color: rgba(255, 255, 255, 0.34); color: #ffffff; }
+  .btn-dark:active { background: rgba(255, 255, 255, 0.10); }
+
+  .btn-mini { font-size: 12px; padding: 7px 11px; border-radius: 8px; }
+  .btn-block { width: 100%; }
+
+  /* ── 스텝 카드 ── */
+  .steps { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: stretch; }
+  .step-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 18px 20px 20px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    min-width: 0;
+  }
+  .step-1 { grid-column: 1 / -1; }
+
+  .step-head { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+  .step-badge {
+    font-family: var(--app-font);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    color: var(--brand-900);
+    background: var(--brand-50);
+    border: 1px solid #dbeafe;
+    border-radius: 6px;
+    padding: 4px 8px;
+    white-space: nowrap;
+  }
+  .step-head h2 {
+    margin: 0;
+    font-family: var(--title-font);
+    font-size: 16.5px;
+    font-weight: 700;
+    letter-spacing: -0.25px;
+    color: var(--text);
+  }
+  .step-note { font-size: 12px; color: var(--muted); }
+  .save-pill {
+    margin-left: auto;
+    font-size: 11px;
+    font-weight: 600;
+    color: #15803d;
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    border-radius: 6px;
+    padding: 3px 8px;
+    white-space: nowrap;
+  }
+
+  /* 자주 가는 동행자 칩 줄 */
+  .partner-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    background: #f8fafc;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 9px 12px;
+    margin-bottom: 14px;
+  }
+  .partner-row .partner-label { font-size: 12px; font-weight: 600; color: var(--text-2); white-space: nowrap; }
+  .partner-chips { display: flex; flex-wrap: wrap; gap: 6px; flex: 1 1 160px; min-width: 0; align-items: center; }
+  .partner-empty { font-size: 11.5px; color: #94a3b8; }
+  .partner-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    background: #ffffff;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    padding: 3px 4px 3px 11px;
+  }
+  .partner-chip .name {
+    font-family: var(--app-font);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text);
+    cursor: pointer;
+    background: none;
+    border: none;
+    padding: 4px 2px;
+    line-height: 1.1;
+  }
+  .partner-chip .del {
+    font-family: var(--app-font);
+    font-size: 12px;
+    line-height: 1;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: none;
+    background: transparent;
+    color: #94a3b8;
+    cursor: pointer;
+  }
+  .partner-chip .del:hover { background: #fee2e2; color: #dc2626; }
+
+  /* 주간 검사일정 엑셀(.xlsx) 패널 */
+  .weekly-sched {
+    background: #f8fafc;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 12px 14px 14px;
+    margin-bottom: 14px;
+    min-width: 0;
+    max-width: 100%;
+  }
+  .ws-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+  .ws-title-wrap { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 10px; min-width: 0; flex: 1 1 230px; }
+  .ws-title { font-size: 13px; font-weight: 700; color: var(--text); letter-spacing: -0.15px; white-space: nowrap; }
+  .ws-file { font-size: 11.5px; color: var(--muted); line-height: 1.45; word-break: break-all; }
+  .ws-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-left: auto; }
+  .ws-upload { cursor: pointer; }
+  .ws-upload input[type="file"] { display: none; }
+  .ws-body { margin-top: 10px; min-width: 0; max-width: 100%; }
+  .ws-empty {
+    font-size: 12px;
+    color: var(--muted);
+    background: #ffffff;
+    border: 1px dashed var(--line-strong);
+    border-radius: 8px;
+    padding: 10px 12px;
+    line-height: 1.55;
+  }
+  .ws-filter-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-bottom: 10px; }
+  .ws-filter-row label { font-size: 12px; font-weight: 600; color: var(--text-2); white-space: nowrap; }
+  .ws-filter-row select {
+    font-family: var(--app-font);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    padding: 6px 10px;
+    border: 1px solid var(--line-strong);
+    border-radius: 8px;
+    background: #ffffff;
+    min-height: 36px;
+    outline: none;
+    cursor: pointer;
+  }
+  .ws-filter-row select:focus { border-color: var(--brand-900); box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.12); }
+  .ws-count { font-size: 11.5px; color: var(--muted); }
+  .ws-note {
+    flex: 1 1 100%;
+    font-size: 11.5px;
+    line-height: 1.45;
+    color: #92400e;
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    border-radius: 7px;
+    padding: 6px 9px;
+  }
+  .ws-note.ok { color: #166534; background: #f0fdf4; border-color: #bbf7d0; }
+  .ws-note:empty { display: none; }
+  .ws-board { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; min-width: 0; max-width: 100%; }
+  .ws-day {
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    padding: 7px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .ws-day.is-today { border-color: #93b4f0; background: #f8fbff; }
+  .ws-day-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    padding: 0 2px 5px;
+    border-bottom: 1px solid var(--line);
+  }
+  .ws-day-name { font-size: 12px; font-weight: 700; color: var(--brand-900); }
+  .ws-day.is-today .ws-day-name { background: var(--brand-900); color: #ffffff; border-radius: 5px; padding: 0 6px; }
+  .ws-day-date { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ws-card {
+    font-family: var(--app-font);
+    text-align: left;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 8px 8px 7px;
+    border: 1px solid var(--line-strong);
+    border-radius: 8px;
+    background: #ffffff;
+    color: var(--text);
+    cursor: pointer;
+    transition: background-color 0.15s, border-color 0.15s, box-shadow 0.15s;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+  .ws-card:hover { border-color: var(--brand-700); background: var(--brand-50); box-shadow: 0 1px 3px rgba(30, 58, 138, 0.14); }
+  .ws-card:active { background: #dbeafe; }
+  .ws-card:focus-visible { outline: 2px solid var(--brand-700); outline-offset: 2px; }
+  .ws-card.is-active { border-color: var(--brand-900); background: var(--brand-50); box-shadow: inset 0 0 0 1px var(--brand-900); }
+  .ws-card-site { font-size: 12px; font-weight: 700; color: var(--text); line-height: 1.3; word-break: keep-all; overflow-wrap: anywhere; }
+  .ws-card-badges { display: flex; flex-wrap: wrap; gap: 3px; }
+  .ws-badge { font-size: 10px; font-weight: 600; border-radius: 5px; padding: 1px 5px; line-height: 1.45; white-space: nowrap; }
+  .ws-badge-region { background: #eef2f7; color: var(--text-2); border: 1px solid #dbe2ec; }
+  .ws-badge-type { background: var(--brand-50); color: var(--brand-900); border: 1px solid #dbeafe; }
+  .ws-card-sub { font-size: 10.5px; color: var(--muted); line-height: 1.35; word-break: break-all; }
+  .ws-empty-day { font-size: 11px; color: #94a3b8; text-align: center; padding: 8px 2px; }
+
+  .grid-form {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 12px 14px;
+  }
+  .form-group { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+  .form-group label { font-size: 12px; font-weight: 600; color: var(--text-2); }
+  .form-group input, .form-group select {
+    font-family: var(--app-font);
+    font-size: 14px;
+    color: var(--text);
+    padding: 9px 12px;
+    border: 1px solid var(--line-strong);
+    border-radius: 9px;
+    background: #fff;
+    outline: none;
+    min-height: 42px;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .form-group input:hover, .form-group select:hover { border-color: #94a3b8; }
+  .form-group input:focus, .form-group select:focus {
+    border-color: var(--brand-900);
+    box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.12);
+  }
+  .form-group input::placeholder { color: #94a3b8; }
+
+  /* 점검자(내 이름) 저장 버튼 */
+  .input-with-btn { display: flex; align-items: stretch; gap: 6px; min-width: 0; }
+  .input-with-btn input { flex: 1 1 auto; min-width: 0; }
+  .input-with-btn .btn { flex: 0 0 auto; white-space: nowrap; }
+  .input-with-btn .btn.is-saved { border-color: #86efac; background: #f0fdf4; color: #15803d; }
+
+  /* STEP 2: 사진 + 위험요인 */
+  .photo-zone { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+  .photo-btn { padding: 13px 16px; font-size: 14.5px; width: 100%; }
+  .privacy-note {
+    margin: 0;
+    font-size: 11.5px;
+    line-height: 1.5;
+    color: var(--text-2);
+    background: #f8fafc;
+    border: 1px dashed var(--line-strong);
+    border-radius: 8px;
+    padding: 9px 11px;
+  }
+  .ai-status { font-size: 12px; font-weight: 600; color: var(--brand-700); min-height: 0; margin-bottom: 6px; word-break: break-all; }
+  .ai-status:empty { display: none; }
+
+  details.examples { margin-top: 12px; }
+  details.examples summary {
+    cursor: pointer;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--brand-900);
+    list-style: none;
+    user-select: none;
+    padding: 6px 0;
+  }
+  details.examples summary::-webkit-details-marker { display: none; }
+  details.examples summary::before {
+    content: '＋';
+    display: inline-block;
+    width: 15px;
+    color: var(--muted);
+    font-weight: 700;
+  }
+  details.examples[open] summary::before { content: '－'; }
+  .chip-container { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .chip {
+    font-family: var(--app-font);
+    background: #fff;
+    border: 1px solid var(--line-strong);
+    color: var(--text-2);
+    padding: 7px 11px;
+    border-radius: 6px;
+    font-size: 11.5px;
+    font-weight: 500;
+    cursor: pointer;
+    line-height: 1.2;
+    transition: border-color 0.15s, color 0.15s, background-color 0.15s;
+  }
+  .chip:hover { background: var(--brand-50); border-color: #93b4f0; color: var(--brand-900); }
+  .chip:active { background: #dbeafe; }
+
+  /* STEP 3: PDF 저장 */
+  .pdf-buttons { display: grid; grid-template-columns: 1fr; gap: 8px; }
+  .pdf-buttons .btn { justify-content: flex-start; text-align: left; padding: 11px 14px; }
+  .pdf-buttons .btn.pdf-all {
+    justify-content: center;
+    text-align: center;
+    font-size: 14.5px;
+    padding: 14px;
+    letter-spacing: -0.2px;
+  }
+  .pdf-sub-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    padding: 4px 2px 0;
+  }
+  .pdf-hint {
+    margin: 12px 0 0;
+    font-size: 11.5px;
+    line-height: 1.6;
+    color: var(--text-2);
+    background: #f8fafc;
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--brand-900);
+    border-radius: 6px;
+    padding: 10px 12px;
+  }
+  .pdf-hint strong { color: var(--brand-900); font-weight: 600; }
+
+  /* 서류 탭 (세그먼트 컨트롤) */
+  .nav-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin: 18px 0 6px;
+    background: #eef2f7;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 5px;
+  }
+  .tab-btn {
+    font-family: var(--app-font);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-2);
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    padding: 8px 10px;
+    cursor: pointer;
+    transition: background-color 0.15s, color 0.15s, box-shadow 0.15s, border-color 0.15s;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    display: inline-flex;
+    align-items: center;
+    white-space: nowrap;
+  }
+  .tab-btn:hover { background: rgba(255, 255, 255, 0.65); color: var(--text); }
+  .tab-btn.active {
+    background: #ffffff;
+    border-color: var(--line);
+    color: var(--brand-900);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+  }
+  .tab-badge {
+    font-family: var(--app-font);
+    font-size: 9px;
+    font-weight: 600;
+    padding: 1px 5px;
+    border-radius: 5px;
+    margin-left: 5px;
+    background: #e2e8f0;
+    color: var(--text-2);
+  }
+  .tab-btn.active .tab-badge { background: var(--brand-50); color: var(--brand-900); }
+  /* ============ A4 서류 영역 ============ */
+  .screen-only { display: block; }
+
+  .doc-wrapper {
+    max-width: 210mm;
+    margin: 0 auto 30px;
+    padding: 0 10px;
+  }
+
+  .mobile-doc-tools {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    row-gap: 6px;
+    gap: 8px;
+    max-width: 210mm;
+    margin: 6px auto 10px;
+    padding: 0 4px;
+  }
+  .mobile-doc-tools .hint { font-size: 12px; color: var(--muted); flex: 1 1 150px; }
+
+  .a4-page {
+    width: 210mm;
+    height: 297mm;
+    background: #fff;
+    padding: 3mm 4mm;
+    margin: 0 auto 16px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06), 0 10px 24px -8px rgba(15, 23, 42, 0.16);
+    position: relative;
+    font-family: var(--doc-font);
+    font-size: 10.5px;
+    color: #000;
+    line-height: 1.28;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .doc-hidden { display: none !important; }
+
+  /* 단정하고 예쁜 손글씨체 (고운돋움) */
+  .handwriting, .hw-input, .hw-textarea {
+    font-family: 'Gowun Dodum', 'NanumSquareRound', 'Malgun Gothic', sans-serif;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--ink-color);
+    letter-spacing: -0.2px;
+  }
+
+  .hw-input {
+    border: none;
+    border-bottom: 1px dashed #cbd5e1;
+    background: rgba(240, 249, 255, 0.45);
+    padding: 1px 3px;
+    width: 100%;
+    outline: none;
+  }
+  .hw-input:focus { background: #e0f2fe; border-bottom: 1px solid #0284c7; }
+
+  .hw-textarea {
+    border: 1px dashed #cbd5e1;
+    background: rgba(240, 249, 255, 0.45);
+    padding: 2px 4px;
+    width: 100%;
+    resize: none;
+    outline: none;
+    line-height: 1.2;
+  }
+
+  .doc-header-title {
+    text-align: center;
+    font-family: var(--doc-font);
+    font-size: 16.5px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    margin: 0 0 6px;
+    padding-bottom: 4px;
+    border-bottom: 2px solid #000;
+  }
+
+  table.official-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 4px;
+    table-layout: fixed;
+  }
+  table.official-table th, table.official-table td {
+    border: 1px solid #222;
+    padding: 2.5px 4px;
+    vertical-align: middle;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+  }
+  table.official-table th {
+    background-color: #f3f4f6;
+    font-weight: 700;
+    text-align: center;
+  }
+
+  /* 수시위험성평가 & 위험작업 체크리스트 전용 1페이지 압축 양식 (원본 표 구조 유지) */
+  table.dense-table th, table.dense-table td {
+    padding: 1px 3px !important;
+    font-size: 8.2px !important;
+    line-height: 1.08 !important;
+  }
+  table.dense-table .hw-input, table.dense-table .hw-textarea {
+    font-size: 8.2px !important;
+    padding: 0 2px !important;
+    line-height: 1.08 !important;
+  }
+
+  .sec-heading {
+    font-weight: 700;
+    font-size: 11px;
+    margin: 4px 0 2px;
+  }
+
+  /* 체크 표시: 표 안의 체크 칸은 반드시 table-cell 로 정중앙 고정 */
+  td.chk-cell {
+    display: table-cell !important;
+    text-align: center;
+    vertical-align: middle;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  td.chk-cell:hover { background: #eaf7ff; }
+
+  span.chk-box {
+    display: inline-block;
+    cursor: pointer;
+    user-select: none;
+    padding: 0 2px;
+    border-radius: 2px;
+  }
+  span.chk-box:hover { background: #e0f2fe; }
+
+  .sig-cell {
+    position: relative;
+    height: 26px;
+    text-align: center;
+    cursor: pointer;
+  }
+  .sig-img {
+    max-height: 22px;
+    max-width: 72px;
+    vertical-align: middle;
+    object-fit: contain;
+  }
+
+
+  /* ============ 모달 ============ */
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(3px);
+    z-index: 9999;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-card {
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    max-width: 460px;
+    width: 100%;
+    padding: 22px;
+    box-shadow: 0 24px 48px -16px rgba(15, 23, 42, 0.45);
+  }
+  .modal-card h3 {
+    margin: 0 0 10px;
+    font-family: var(--app-font);
+    font-weight: 700;
+    font-size: 17px;
+    letter-spacing: -0.25px;
+    color: var(--text);
+  }
+  .modal-card p { margin: 0 0 12px; font-size: 12.5px; color: var(--muted); line-height: 1.6; }
+  .modal-card p strong { color: var(--text-2); font-weight: 600; }
+  .modal-card code { font-size: 11.5px; background: #f1f5f9; border-radius: 4px; padding: 1px 5px; color: var(--brand-900); }
+  canvas.sig-pad {
+    border: 1px solid var(--line-strong);
+    border-radius: 10px;
+    background-color: #ffffff;
+    background-image: repeating-linear-gradient(0deg, transparent, transparent 83px, #e2e8f0 83px, #e2e8f0 84px);
+    width: 100%;
+    height: 170px;
+    touch-action: none;
+    cursor: crosshair;
+    display: block;
+  }
+  .modal-actions { display: flex; justify-content: space-between; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
+
+  #geminiApiKeyInput {
+    width: 100%;
+    padding: 11px 13px;
+    border: 1px solid var(--line-strong);
+    border-radius: 9px;
+    font-family: var(--app-font);
+    font-size: 14px;
+    margin-bottom: 4px;
+    background: #fff;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  #geminiApiKeyInput:focus { border-color: var(--brand-900); box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.12); }
+
+  /* 토스트 */
+  #toast {
+    position: fixed;
+    left: 50%;
+    bottom: 26px;
+    transform: translate(-50%, 16px);
+    background: var(--navy-900);
+    border: 1px solid var(--navy-800);
+    color: #f8fafc;
+    font-family: var(--app-font);
+    font-size: 12.5px;
+    font-weight: 500;
+    padding: 11px 18px;
+    border-radius: 10px;
+    box-shadow: 0 14px 30px rgba(15, 23, 42, 0.32);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s, transform 0.2s;
+    z-index: 10000;
+    max-width: 88vw;
+    text-align: center;
+  }
+  #toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  /* ============ 반응형 ============ */
+  @media (max-width: 900px) {
+    .steps { grid-template-columns: 1fr; }
+  }
+
+  /* 탭 한 줄 유지를 위한 중간 폭 보정 */
+  @media (max-width: 1120px) and (min-width: 841px) {
+    .tab-badge { display: none; }
+  }
+
+  @media (max-width: 840px) {
+    .no-print { padding: 14px 12px 4px; }
+    .app-header { padding: 16px; border-radius: 14px; gap: 16px; }
+    .brand { gap: 11px; }
+    .brand-icon { width: 36px; height: 36px; border-radius: 9px; }
+    .brand-icon svg { width: 19px; height: 19px; }
+    .app-title h1 { font-size: 18px; }
+    .app-title p { font-size: 11.5px; }
+    .header-actions { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .header-actions .btn { width: 100%; padding: 11px 8px; font-size: 12.5px; }
+    .header-actions .btn:last-child { grid-column: 1 / -1; }
+    .partner-row { position: relative; padding-right: 12px; }
+    .partner-chips { order: 3; flex: 1 1 100%; }
+    .partner-row .btn-mini { order: 2; margin-left: auto; }
+    .step-card { padding: 16px 14px 18px; border-radius: 12px; }
+    .step-head { gap: 8px; }
+    .step-head h2 { font-size: 15.5px; }
+    .step-note { order: 3; flex: 1 1 100%; }
+    .save-pill { margin-left: auto; }
+    .grid-form { grid-template-columns: 1fr; }
+    .form-group input, .form-group select { font-size: 16px; min-height: 46px; }
+    .pdf-buttons .btn { padding: 13px 14px; font-size: 14px; }
+    .nav-tabs { flex-wrap: nowrap; overflow-x: auto; padding: 5px; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+    .nav-tabs::-webkit-scrollbar { display: none; }
+    .tab-btn { flex: 0 0 auto; padding: 9px 12px; font-size: 12.5px; }
+    .mobile-doc-tools { display: flex; }
+    #docFitBtn { font-size: 11.5px; padding: 7px 11px; }
+
+    .doc-wrapper { padding: 0 8px; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .doc-wrapper.doc-fit { overflow-x: hidden; }
+    .doc-wrapper.doc-fit .a4-page { zoom: var(--doc-zoom, 1); }
+
+    /* 주간 검사일정: 좁은 화면에서는 요일별 칸을 가로로 밀어 보기 */
+    .weekly-sched { padding: 11px 10px 12px; }
+    .ws-actions { width: 100%; margin-left: 0; }
+    .ws-actions .btn { flex: 1 1 auto; }
+    .ws-board {
+      grid-template-columns: repeat(5, minmax(148px, 1fr));
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 3px;
+      scroll-snap-type: x proximity;
+    }
+    .ws-day { scroll-snap-align: start; }
+    .ws-filter-row select { font-size: 15px; min-height: 42px; flex: 1 1 160px; }
+    .ws-card { padding: 9px 9px 8px; }
+    .ws-card-site { font-size: 12.5px; }
+    .ws-badge { font-size: 10.5px; }
+  }
+
+  /* ============ 인쇄 / PDF 저장 ============ */
+  @page {
+    size: A4 portrait;
+    margin: 0;
+  }
+
+  @media print {
+    body {
+      background: #fff !important;
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+    .no-print, .screen-only, #toast { display: none !important; }
+    .doc-wrapper {
+      max-width: none !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      overflow: visible !important;
+    }
+    .a4-page {
+      width: 210mm !important;
+      height: 297mm !important;
+      margin: 0 !important;
+      padding: 3mm 4mm !important;
+      box-shadow: none !important;
+      zoom: 1 !important;
+      page-break-after: always;
+      break-after: page;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+    .a4-page:last-child { page-break-after: auto; break-after: auto; }
+    /* 탭에서 한 서류만 보고 있어도 인쇄가 되도록 */
+    .a4-page.doc-hidden { display: block !important; }
+    /* 인쇄에서 제외할 서류 */
+    .a4-page.print-exclude { display: none !important; }
+    /* 마지막으로 인쇄되는 서류는 빈 페이지를 만들지 않음 */
+    .a4-page.print-last { page-break-after: auto !important; break-after: auto !important; }
+
+    .hw-input, .hw-textarea {
+      border: none !important;
+      background: transparent !important;
+      resize: none !important;
+      padding: 0 !important;
+    }
+    table.official-table th {
+      background-color: #f3f4f6 !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+  }
+</style>
+<script>(function(){var ok=false;try{ok=localStorage.getItem('safeFocusLock.v1')==='ok';}catch(e){}if(!ok)document.documentElement.className+=' sf-locked';})();</script>
+<style>
+/* ── 4자리 비밀번호 잠금 (sf) ── */
+html.sf-locked, html.sf-locked body{overflow:hidden;height:100%}
+html.sf-locked body > *:not(#sfLock){visibility:hidden !important}
+#sfLock{position:fixed;inset:0;z-index:2147483600;display:flex;align-items:center;justify-content:center;
+  padding:22px 18px;box-sizing:border-box;text-align:center;
+  background:radial-gradient(120% 90% at 50% 0%,#e6edfb 0%,#f4f6f9 58%,#ffffff 100%);
+  color:#0f172a;font-size:15px;line-height:1.45;
+  font-family:'Pretendard','Noto Sans KR','Malgun Gothic',-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+  -webkit-text-size-adjust:100%}
+#sfLock[hidden]{display:none}
+#sfLock *{box-sizing:border-box}
+#sfLock .sf-card{width:100%;max-width:336px;background:#fff;border:1px solid #dbe4f0;border-radius:22px;
+  box-shadow:0 18px 44px rgba(30,58,138,.16);padding:24px 20px 18px}
+#sfLock .sf-emoji{font-size:30px;line-height:1}
+#sfLock h2{font-size:17px;margin:9px 0 4px;letter-spacing:-.4px;font-weight:800;color:#0f172a}
+#sfLock .sf-sub{font-size:12.5px;color:#475569;margin:0 0 3px}
+#sfLock .sf-meta{font-size:11.5px;color:#8592a6;font-weight:700;margin:0 0 15px}
+#sfDots{display:flex;justify-content:center;gap:12px;margin:0 0 2px}
+#sfDots i{width:14px;height:14px;border-radius:50%;border:2px solid #cdd8e8;background:#fff;
+  transition:background .15s,border-color .15s,transform .15s}
+#sfDots i.on{background:#1d4ed8;border-color:#1d4ed8;transform:scale(1.06)}
+#sfMsg{min-height:18px;font-size:12px;color:#c0392b;margin:7px 0 10px;font-weight:700}
+#sfKeypad{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:0 0 13px}
+#sfKeypad button{height:54px;border:1px solid #dbe4f0;border-radius:15px;background:#f9fbfe;
+  color:#0f172a;font-size:21px;font-weight:800;font-family:inherit;cursor:pointer;padding:0;
+  transition:background .12s,transform .12s;-webkit-tap-highlight-color:transparent}
+#sfKeypad button:active{background:#e8eefb;transform:scale(.97)}
+#sfKeypad button.sf-blank{background:transparent;border:none;pointer-events:none}
+#sfKeypad button.sf-del{font-size:17px;color:#475569;background:#eef2f8}
+#sfLock .sf-remember{display:flex;align-items:center;justify-content:center;gap:7px;font-size:12px;
+  color:#475569;font-weight:600;margin:0}
+#sfLock .sf-remember input{width:16px;height:16px;accent-color:#1d4ed8;margin:0}
+#sfLock .sf-foot{font-size:11px;color:#9aa6b8;margin:11px 0 0;line-height:1.5}
+@keyframes sfShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+#sfLock .sf-card.sf-shake{animation:sfShake .34s}
+</style>
+</head>
+<body>
+
+<div id="sfLock" role="dialog" aria-modal="true" aria-label="비밀번호 입력">
+  <div class="sf-card" id="sfCard">
+    <div class="sf-emoji">🛡️</div>
+    <h2>Safe-Focus : 출장안전 뚝딱!</h2>
+    <p class="sf-sub">4자리 비밀번호를 눌러 주세요</p>
+    <p class="sf-meta">우리 팀 전용 · 주간 일정은 암호화되어 있어요</p>
+    <div id="sfDots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <p id="sfMsg" role="status"></p>
+    <div id="sfKeypad">
+      <button type="button" data-k="1">1</button>
+      <button type="button" data-k="2">2</button>
+      <button type="button" data-k="3">3</button>
+      <button type="button" data-k="4">4</button>
+      <button type="button" data-k="5">5</button>
+      <button type="button" data-k="6">6</button>
+      <button type="button" data-k="7">7</button>
+      <button type="button" data-k="8">8</button>
+      <button type="button" data-k="9">9</button>
+      <button type="button" class="sf-blank" tabindex="-1" aria-hidden="true"></button>
+      <button type="button" data-k="0">0</button>
+      <button type="button" class="sf-del" data-k="del" aria-label="한 자리 지우기">⌫</button>
+    </div>
+    <label class="sf-remember"><input type="checkbox" id="sfRemember" checked> 이 기기에서 기억하기</label>
+    <p class="sf-foot">주간 검사일정은 비밀번호로 암호화되어 있어요.<br>사내 시스템 일정은 이 브라우저에만 저장됩니다.</p>
+  </div>
+</div>
+<script>
+(function () {
+  var PASS = '3934';
+  var KEY = 'safeFocusLock.v1';
+  var SCHED_URL = './schedule.enc.json';
+  var buf = '';
+  var html = document.documentElement;
+  var lock, card, msg, remember, dots;
+
+  function $(id) { return document.getElementById(id); }
+  function paint() { dots.forEach(function (d, i) { d.classList.toggle('on', i < buf.length); }); }
+  function show() {
+    html.classList.add('sf-locked');
+    lock.hidden = false;
+    lock.setAttribute('aria-hidden', 'false');
+    buf = ''; paint(); msg.textContent = '';
+  }
+  function hide() {
+    html.classList.remove('sf-locked');
+    lock.hidden = true;
+    lock.setAttribute('aria-hidden', 'true');
+    buf = ''; paint();
+  }
+  function rememberKey() { try { return localStorage.getItem(KEY) === 'ok'; } catch (e) { return false; } }
+  function unlock() {
+    hide();
+    try {
+      if (remember.checked) localStorage.setItem(KEY, 'ok');
+      else localStorage.removeItem(KEY);
+    } catch (e) {}
+    loadSchedule(false);
+  }
+  function wrong() {
+    card.classList.add('sf-shake');
+    msg.textContent = '비밀번호가 달라요. 다시 눌러 주세요.';
+    setTimeout(function () { card.classList.remove('sf-shake'); buf = ''; paint(); }, 430);
+  }
+  function push(d) {
+    if (buf.length >= 4) return;
+    buf += d; paint(); msg.textContent = '';
+    if (buf.length === 4) setTimeout(function () { if (buf === PASS) unlock(); else wrong(); }, 130);
+  }
+
+  // ---------- 주간 일정 복호화 ----------
+  function b64ToBytes(s) {
+    var bin = atob(s), out = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+  async function deriveKey(pin, enc) {
+    var base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pin), 'PBKDF2', false, ['deriveKey']);
+    return crypto.subtle.deriveKey(
+      { name: 'PBKDF2', salt: b64ToBytes(enc.kdf.salt), iterations: enc.kdf.iterations, hash: 'SHA-256' },
+      base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+  }
+  async function loadSchedule(force) {
+    if (!(window.crypto && crypto.subtle)) return;
+    try {
+      var res = await fetch(SCHED_URL + '?t=' + Date.now(), { cache: 'no-store' });
+      if (!res.ok) return;
+      var enc = await res.json();
+      var key = await deriveKey(PASS, enc);
+      var plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64ToBytes(enc.iv), tagLength: 128 }, key, b64ToBytes(enc.ct));
+      var sched = JSON.parse(new TextDecoder().decode(plain));
+      if (!sched || !Array.isArray(sched.entries) || !Array.isArray(sched.weekDates)) return;
+      var cur = (typeof loadWeeklySched === 'function') ? loadWeeklySched() : null;
+      var curAt = cur && cur.loadedAt ? Date.parse(cur.loadedAt) : NaN;
+      var newAt = sched.loadedAt ? Date.parse(sched.loadedAt) : NaN;
+      if (!force && cur && !isNaN(curAt) && !isNaN(newAt) && curAt >= newAt) return;
+      if (typeof saveWeeklySched === 'function') saveWeeklySched(sched);
+      if (typeof initWeeklySched === 'function') initWeeklySched();
+      if (typeof toast === 'function') {
+        toast('📅 이번 주 일정 ' + sched.entries.length + '건을 ' + (force ? '새로 ' : '') + '불러왔어요');
+      }
+    } catch (e) {
+      if (window.console) console.warn('[safe-focus] 주간일정 자동 불러오기 실패', e);
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    lock = $('sfLock'); card = $('sfCard'); msg = $('sfMsg');
+    remember = $('sfRemember');
+    dots = Array.prototype.slice.call(document.querySelectorAll('#sfDots i'));
+
+    $('sfKeypad').addEventListener('click', function (ev) {
+      var b = ev.target && ev.target.closest ? ev.target.closest('button[data-k]') : null;
+      if (!b) return;
+      var k = b.getAttribute('data-k');
+      if (k === 'del') { buf = buf.slice(0, -1); paint(); }
+      else push(k);
+    });
+    document.addEventListener('keydown', function (ev) {
+      if (lock.hidden) return;
+      if (/^[0-9]$/.test(ev.key)) push(ev.key);
+      else if (ev.key === 'Backspace') { buf = buf.slice(0, -1); paint(); }
+    });
+
+    if (rememberKey()) { hide(); loadSchedule(false); }
+    else show();
+  });
+
+  window.SF_LOCK = {
+    relock: function () {
+      try { localStorage.removeItem(KEY); } catch (e) {}
+      if (lock) show(); else { html.classList.add('sf-locked'); }
+    },
+    refresh: function (force) { return loadSchedule(force !== false); }
+  };
+})();
+</script>
+
+
+<!-- ==================== 상단 컨트롤 대시보드 (인쇄 시 숨김) ==================== -->
+<div class="no-print">
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" role="img">
+          <path d="M12 3l7.5 3v5.6c0 4.6-3.1 8.3-7.5 9.9-4.4-1.6-7.5-5.3-7.5-9.9V6L12 3z"/>
+          <path d="M8.8 11.8l2.3 2.3 4.3-4.4"/>
+        </svg>
+      </div>
+      <div class="brand-text app-title">
+        <span class="eyebrow">출장 안전 서류 자동화</span>
+        <h1>Safe-Focus : 출장안전 뚝딱!</h1>
+        <p>복잡한 서류는 한 번에 뚝딱! 우리 팀의 안전한 현장 점검에만 집중해요</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="btn btn-primary" onclick="openSigModal('inspector')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+        내 서명 등록
+      </button>
+      <button type="button" class="btn btn-dark" onclick="openApiModal()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15.5 7.5 3 3L22 7l-3-3"/><path d="m21 2-9.6 9.6"/><circle cx="7.5" cy="15.5" r="5"/></svg>
+        AI 사진분석 키 설정
+      </button>
+            <button type="button" class="btn btn-subtle" onclick="SF_LOCK.relock()" title="화면을 다시 잠급니다">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10.5" width="16" height="10" rx="2.4"/><path d="M8.2 10.5V7.6a3.8 3.8 0 0 1 7.6 0v2.9"/></svg>
+        잠금
+      </button>
+<button type="button" class="btn btn-dark" onclick="resetCurrentTrip()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+        새 출장 초기화
+      </button>
+    </div>
+  </header>
+
+  <div class="steps">
+    <!-- STEP 1 -->
+    <section class="step-card step-1">
+      <div class="step-head">
+        <span class="step-badge">STEP 01</span>
+        <h2>출장 정보</h2>
+        <span class="step-note">한 번만 입력하면 6종 서류에 자동으로 채워져요</span>
+        <span class="save-pill">내 브라우저에만 저장</span>
+      </div>
+
+      <!-- 주간 검사일정 엑셀(.xlsx) 연동 -->
+      <div class="weekly-sched" id="weeklySchedPanel">
+        <div class="ws-head">
+          <div class="ws-title-wrap">
+            <span class="ws-title">📅 주간 검사일정</span>
+            <span class="ws-file" id="weeklySchedMeta">엑셀 파일을 불러오면 월~금 일정을 클릭 한 번에 채울 수 있어요</span>
+          </div>
+          <div class="ws-actions">
+            <button type="button" class="btn btn-subtle btn-mini" onclick="SF_LOCK.refresh(true)">🔄 일정 새로고침</button>
+            <label class="btn btn-subtle btn-mini ws-upload" for="weeklySchedFile">
+              📅 주간 검사일정 엑셀(.xlsx) 불러오기
+              <input type="file" id="weeklySchedFile" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" onchange="handleWeeklySchedFile(event)">
+            </label>
+            <button type="button" class="btn btn-danger btn-mini" id="weeklySchedClearBtn" onclick="clearWeeklySched()" disabled>저장된 일정 지우기</button>
+          </div>
+        </div>
+        <div class="ws-body" id="weeklySchedBody">
+          <div class="ws-empty">📅 주간검사일정 엑셀(.xlsx)을 불러오면 월·화·수·목·금 출장 사업장·날짜·검사자를 버튼 한 번으로 채울 수 있어요. 비밀번호로 잠금을 풀면 이번 주 일정이 자동으로 들어와요. 불러온 일정은 이 브라우저에만 저장돼요.</div>
+        </div>
+      </div>
+
+      <div class="partner-row">
+        <span class="partner-label">⭐ 자주 가는 동행자</span>
+        <div id="partnerChips" class="partner-chips"><span class="partner-empty">아직 저장한 동행자가 없어요</span></div>
+        <button type="button" class="btn btn-subtle btn-mini" onclick="savePartnerPreset()">⭐ 동행자 저장</button>
+      </div>
+
+      <div class="grid-form">
+        <div class="form-group">
+          <label for="commonDate">검사(작업) 일자</label>
+          <input type="date" id="commonDate" oninput="syncAll()">
+        </div>
+        <div class="form-group">
+          <label for="commonTime">작업(TBM) 시간</label>
+          <input type="text" id="commonTime" value="10:00 ~ 12:00" placeholder="예: 10:00 ~ 12:00" oninput="syncAll()">
+        </div>
+        <div class="form-group">
+          <label for="commonCompany">사업장명 (작업공간)</label>
+          <input type="text" id="commonCompany" placeholder="사업장명 입력" oninput="syncAll()">
+        </div>
+        <div class="form-group">
+          <label for="commonInspector">점검자(신청자/평가자/리더)</label>
+          <div class="input-with-btn">
+            <input type="text" id="commonInspector" placeholder="성명 입력" autocomplete="name" oninput="syncAll()">
+            <button type="button" class="btn btn-subtle btn-mini" id="myNameSaveBtn" onclick="saveMyName()" title="내 이름을 이 기기에 저장 (초기화해도 유지)">💾 내 이름 저장</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="commonPartner">동행자 (2인 1조 부검사자)</label>
+          <input type="text" id="commonPartner" placeholder="동행자 성명 입력" oninput="syncAll()">
+        </div>
+        <div class="form-group">
+          <label for="commonWorkType">작업내용 (택 1 선택)</label>
+          <select id="commonWorkType" onchange="syncAll()">
+            <option value="유해화학물질 취급시설 검사 및 안전진단">유해화학물질 취급시설 검사 및 안전진단</option>
+            <option value="중소규모 사업장 기술지원">중소규모 사업장 기술지원</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="commonDept">소속 부서명</label>
+          <input type="text" id="commonDept" value="부산울산경남환경본부 환경관리시설처 화학시설검사2부" oninput="syncAll()">
+        </div>
+        <div class="form-group">
+          <label for="commonTargetDetail">세부 작업대상 (TBM 작업내용 세부)</label>
+          <input type="text" id="commonTargetDetail" placeholder="예: 유해화학물질 취급시설(차량) 검사" oninput="syncAll()">
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 2 -->
+    <section class="step-card step-2">
+      <div class="step-head">
+        <span class="step-badge">STEP 02</span>
+        <h2>현장 위험</h2>
+        <span class="step-note">사진 한 장이면 위험요인 3가지 뚝딱</span>
+      </div>
+
+      <div class="photo-zone">
+        <label class="btn btn-primary photo-btn" style="cursor:pointer;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h2.5l1.7-2.6h6.6L16.5 8H20a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.4"/></svg>
+          폰 현장사진 촬영/선택
+          <input type="file" id="photoInput" accept="image/*" capture="environment" style="display:none;" onchange="handlePhotoUpload(event)">
+        </label>
+        <p class="privacy-note">🔒 사진은 서류에 붙지 않고, 서버·기기에 저장되지 않아요. 메모리에서 위험요소 글자만 뽑아낸 뒤 바로 사라집니다.</p>
+        <div id="aiStatusMsg" class="ai-status"></div>
+      </div>
+
+      <div class="grid-form">
+        <div class="form-group">
+          <label for="focusHazard">금일 현장 특이 위험요인</label>
+          <input type="text" id="focusHazard" placeholder="예: 차고지 바닥 빗물·결빙으로 인한 미끄럼 위험" oninput="syncHazardToDocs()">
+        </div>
+        <div class="form-group">
+          <label for="focusMeasure">금일 현장 핵심 안전대책</label>
+          <input type="text" id="focusMeasure" placeholder="예: 미끄럼 방지 안전화 착용, 보행 시 전방 주시" oninput="syncHazardToDocs()">
+        </div>
+      </div>
+
+      <details class="examples">
+        <summary>상황별 현장 위험 예시 보기 (누르면 자동 입력)</summary>
+        <div class="chip-container">
+          <button type="button" class="chip" onclick="setFocusExample('차고지·옥외 바닥 물기 및 결빙으로 인한 미끄럼·전도 위험', '미끄럼 방지 안전화 착용, 이동 전 바닥 상태 확인 및 보행 시 전방 주시')">[공통] 바닥 습기·결빙 미끄럼</button>
+          <button type="button" class="chip" onclick="setFocusExample('탱크로리·저장탱크 상부 맨홀 사다리 승하강 시 추락 위험', '사다리 3점 지지 준수, 파손·부식 사전 확인 및 안전대 체결 후 점검')">[고소] 탱크 상부 사다리 추락</button>
+          <button type="button" class="chip" onclick="setFocusExample('밸브·플랜지 접합부 잔류 유해화학물질 및 유증기 노출 위험', '내화학 보호장갑·보안경·방독마스크 착용 및 풍상(바람 불어오는 쪽) 위치 점검')">[화학] 밸브 잔류액·유증기 노출</button>
+          <button type="button" class="chip" onclick="setFocusExample('협소한 배관 피트 및 상부 구조물 통과 시 머리 부딪힘·끼임 위험', '안전모 턱끈 체결 확인, 안전 시야 확보 후 서행 이동 및 회전체 접근 금지')">[설비] 협소 배관부 머리 충돌</button>
+          <button type="button" class="chip" onclick="setFocusExample('차고지·출하장 내 타 화물차량 및 지게차 이동 동선 충돌 위험', '2인 1조 차량감시자 지정, 바퀴 고임목 설치 확인 및 고시인성 안전조끼 착용')">[차량] 차고지·출하장 차량 충돌</button>
+          <button type="button" class="chip" onclick="setFocusExample('방유제 월류 계단 및 내부 배관 턱 걸림 넘어짐 위험', '사업장 인솔자 안내에 따라 지정 안전통로 이동 및 각반 착용')">[시설] 방유제 계단·배관 걸림</button>
+        </div>
+      </details>
+    </section>
+
+    <!-- STEP 3 -->
+    <section class="step-card step-3">
+      <div class="step-head">
+        <span class="step-badge">STEP 03</span>
+        <h2>PDF 저장</h2>
+        <span class="step-note">A4 한 장씩, 파일명도 자동</span>
+      </div>
+
+      <div class="pdf-buttons">
+        <button type="button" class="btn btn-primary pdf-all" onclick="printAllDocs()">📚 6종 전체 PDF 한 파일 저장</button>
+        <div class="pdf-sub-label">개별 저장</div>
+        <button type="button" class="btn btn-subtle" onclick="printDocs(['doc-plan'])"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5z"/><path d="M14 3v5h5"/></svg>① 작업계획서 PDF</button>
+        <button type="button" class="btn btn-subtle" onclick="printDocs(['doc-risk-pre'])"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5z"/><path d="M14 3v5h5"/></svg>② 수시위험성평가(사전) PDF</button>
+        <button type="button" class="btn btn-subtle" onclick="printDocs(['doc-request'])"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5z"/><path d="M14 3v5h5"/></svg>③ 안전확보요청서 PDF</button>
+        <button type="button" class="btn btn-subtle" onclick="printDocs(['doc-risk-post', 'doc-tbm', 'doc-checklist'])"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></svg>출장 후 3종 한 번에 PDF</button>
+      </div>
+
+      <p class="pdf-hint">인쇄 창에서 <strong>[PDF로 저장]</strong>을 고르고 여백은 <strong>[없음]</strong>으로 두면 A4 한 장에 딱 맞아요. 6종 전체 저장은 <strong>(날짜)출장안전6종통합_사업장명</strong>, 개별 저장은 <strong>(날짜)서류명_사업장명</strong>으로 자동 저장돼요.</p>
+    </section>
+  </div>
+
+  <div class="nav-tabs">
+    <button type="button" class="tab-btn active" onclick="showTab('all', this)">전체 6종 한눈에</button>
+    <button type="button" class="tab-btn" onclick="showTab('doc-plan', this)">① 작업계획서 <span class="tab-badge">출장전</span></button>
+    <button type="button" class="tab-btn" onclick="showTab('doc-risk-pre', this)">② 수시위험성평가(사전) <span class="tab-badge">출장전</span></button>
+    <button type="button" class="tab-btn" onclick="showTab('doc-request', this)">③ 안전확보요청서 <span class="tab-badge">출장전</span></button>
+    <button type="button" class="tab-btn" onclick="showTab('doc-risk-post', this)">④ 수시위험성평가(사후) <span class="tab-badge">출장후</span></button>
+    <button type="button" class="tab-btn" onclick="showTab('doc-tbm', this)">⑤ TBM 활동일지 <span class="tab-badge">출장후</span></button>
+    <button type="button" class="tab-btn" onclick="showTab('doc-checklist', this)">⑥ 위험작업 체크리스트 <span class="tab-badge">출장후</span></button>
+  </div>
+</div>
+
+<!-- ==================== A4 서류 본문 영역 (6종 원본 양식) ==================== -->
+<div class="doc-wrapper">
+  <div class="mobile-doc-tools screen-only">
+    <span class="hint">📱 손가락으로 밀어서 서류를 봐요</span>
+    <button type="button" class="btn btn-subtle btn-mini" id="docFitBtn" onclick="toggleDocFit()">📐 화면에 맞추기</button>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 서류 1: 작업계획서 (출장 전) - 1페이지 완결 -->
+  <!-- ===================================================================== -->
+  <div id="doc-plan" class="a4-page">
+    <div>
+      <div class="doc-header-title">작업계획서 대상 작업 확인</div>      <table class="official-table">
+        <colgroup>
+          <col style="width:16%;">
+          <col style="width:34%;">
+          <col style="width:16%;">
+          <col style="width:34%;">
+        </colgroup>
+        <tr>
+          <th>작업 일시</th>
+          <td><input type="text" class="hw-input sync-date-kr"></td>
+          <th>신청자</th>
+          <td><input type="text" class="hw-input sync-inspector"></td>
+        </tr>
+        <tr>
+          <th>작업 내용</th>
+          <td><input type="text" class="hw-input sync-worktype"></td>
+          <th>작업 공간</th>
+          <td><input type="text" class="hw-input sync-company"></td>
+        </tr>
+        <tr>
+          <th>작업 인원</th>
+          <td colspan="3"><input type="text" class="hw-input sync-members"></td>
+        </tr>
+        <tr>
+          <th>대상 여부</th>
+          <td colspan="3" style="padding:5px 8px;">
+            <span class="chk-box handwriting" onclick="togglePlanTarget(true)" id="planTargetYes"><span id="planTargetMark">□</span> 해당( <input type="text" class="hw-input" style="width:140px; display:inline-block;" id="planTargetText"> ) 작업</span>
+            &nbsp;&nbsp;&nbsp;&nbsp;
+            <span class="chk-box handwriting" onclick="togglePlanTarget(false)" id="planTargetNo">■ 해당없음</span>
+          </td>
+        </tr>
+      </table>
+
+      <div class="sec-heading">□ 위험작업별 작업계획서</div>
+      <table class="official-table" style="text-align:center;">
+        <colgroup>
+          <col style="width:20%;">
+          <col style="width:55%;">
+          <col style="width:25%;">
+        </colgroup>
+        <tr>
+          <th>구분</th>
+          <th>작업내용</th>
+          <th>작업계획서 양식</th>
+        </tr>
+        <tr>
+          <th>고소작업</th>
+          <td><input type="text" class="hw-input" style="text-align:center;" value="해당없음"></td>
+          <td><input type="text" class="hw-input" style="text-align:center;" value="해당없음"></td>
+        </tr>
+        <tr>
+          <th>일반위험작업</th>
+          <td><input type="text" class="hw-input" style="text-align:center;" value="해당없음"></td>
+          <td><input type="text" class="hw-input" style="text-align:center;" value="해당없음"></td>
+        </tr>
+        <tr>
+          <th>밀폐공간작업</th>
+          <td><input type="text" class="hw-input" style="text-align:center;" value="해당없음"></td>
+          <td><input type="text" class="hw-input" style="text-align:center;" value="해당없음"></td>
+        </tr>
+        <tr>
+          <th>정전작업</th>
+          <td><input type="text" class="hw-input" style="text-align:center;" value="해당없음"></td>
+          <td><input type="text" class="hw-input" style="text-align:center;" value="해당없음"></td>
+        </tr>
+        <tr>
+          <th>중장비작업</th>
+          <td><input type="text" class="hw-input" style="text-align:center;" value="해당없음"></td>
+          <td><input type="text" class="hw-input" style="text-align:center;" value="해당없음"></td>
+        </tr>
+        <tr>
+          <th>화기작업</th>
+          <td><input type="text" class="hw-input" style="text-align:center;" value="해당없음"></td>
+          <td><input type="text" class="hw-input" style="text-align:center;" value="해당없음"></td>
+        </tr>
+        <tr>
+          <th>방사선작업</th>
+          <td><input type="text" class="hw-input" style="text-align:center;" value="해당없음"></td>
+          <td><input type="text" class="hw-input" style="text-align:center;" value="해당없음"></td>
+        </tr>
+      </table>
+    </div>
+
+    <div style="border:1px solid #444; padding:7px 9px; font-size:10px; line-height:1.4; background:#fafafa;">
+      <div style="font-weight:700; margin-bottom:3px;">대상 작업(해당 작업 시 작업계획서 작성 후 첨부)</div>
+      <div style="font-weight:700;">* 화학설비와 그 부속설비 사용작업</div>
+      <div>1. 밸브·콕 등의 조작(해당 화학설비에 원재료를 공급하거나 해당 화학설비에서 제품 등을 꺼내는 경우만 해당한다)</div>
+      <div>2. 냉각장치·가열장치·교반장치(攪拌裝置) 및 압축장치의 조작</div>
+      <div>3. 계측장치 및 제어장치의 감시 및 조정</div>
+      <div>4. 안전밸브, 긴급차단장치, 그 밖의 방호장치 및 자동경보장치의 조정</div>
+      <div>5. 덮개판·플랜지(flange)·밸브·콕 등의 접합부에서 위험물 등의 누출 여부에 대한 점검</div>
+      <div>6. 시료의 채취</div>
+      <div>7. 화학설비에서는 그 운전이 일시적 또는 부분적으로 중단된 경우의 작업방법 또는 운전 재개 시의 작업방법</div>
+      <div>8. 이상 상태가 발생한 경우의 응급조치</div>
+      <div>9. 위험물 누출 시의 조치</div>
+      <div>10. 그 밖에 폭발·화재를 방지하기 위하여 필요한 조치</div>
+      <div style="font-weight:700; margin-top:5px;">** 안전보건규칙 [별표 4] 사전조사 및 작업계획서 내용(제38조제1항관련) 대상 작업</div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:1px 10px;">
+        <div>1. 타워크레인을 설치·조립·해체하는 작업</div>
+        <div>2. 차량계 하역운반기계등을 사용하는 작업</div>
+        <div>3. 차량계 건설기계를 사용하는 작업</div>
+        <div>4. 화학설비와 그 부속설비 사용작업</div>
+        <div>5. 제318조에 따른 전기작업</div>
+        <div>6. 굴착작업</div>
+        <div>7. 터널굴착작업</div>
+        <div>8. 교량작업</div>
+        <div>9. 채석작업</div>
+        <div>10. 구축물등의 해체작업</div>
+        <div>11. 중량물의 취급 작업</div>
+        <div>12. 궤도와 그 밖의 관련설비의 보수점검작업</div>
+        <div>13. 입환작업(入換作業)</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 서류 2: 수시 위험성평가 체크리스트 (출장 전 - 사전) - 1페이지 완결 -->
+  <!-- ===================================================================== -->
+  <div id="doc-risk-pre" class="a4-page">
+    <div style="font-size:13px; font-weight:700; text-align:center; margin-bottom:3px; border-bottom:1.5px solid #000; padding-bottom:2px;">
+      유해화학물질 취급시설 검사·안전진단·지원사업 수시 위험성평가(사전)
+    </div>
+    <table class="official-table dense-table" style="margin-bottom:2px;">
+      <tr>
+        <td colspan="2">○ (부명) <input type="text" class="hw-input sync-dept" style="width:78%;"></td>
+        <td colspan="2">○ (평가대상) <input type="text" class="hw-input sync-eval-target" style="width:74%;"></td>
+      </tr>
+      <tr>
+        <td>○ (평가기간) <input type="text" class="hw-input sync-date-short" style="width:55%;"></td>
+        <td>○ (평가자) <input type="text" class="hw-input sync-inspector" style="width:55%;"></td>
+        <td colspan="2" class="sig-cell" onclick="openSigModal('inspector')" style="height:16px; text-align:left; padding-left:4px;">
+          ○ (확인자) <span id="sig-inspector-risk-pre-wrap"></span>
+        </td>
+      </tr>
+    </table>
+    <div id="riskTablePreContainer" style="flex:1; display:flex; flex-direction:column;"></div>
+    <div style="font-size:8px; margin-top:2px; line-height:1.2;">
+      ※(공통) 2인 1조 작업, TBM 시 수시위험성 평가 안전보건조치 재확인<br>
+      확인자 결재 방안 (관리감독자: 1달 단위 취합 후 내부결재, 안전보건감독자: MIS 작업완료 첨부파일에 포함)
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 서류 3: 사업장 안전확보 요청서 (출장 전) - 1페이지 완결 -->
+  <!-- ===================================================================== -->
+  <div id="doc-request" class="a4-page">
+    <div>
+      <div class="doc-header-title">사업장 안전확보 요청서</div>
+      <table class="official-table">
+        <colgroup>
+          <col style="width:20%;">
+          <col style="width:80%;">
+        </colgroup>
+        <tr>
+          <th>사업장명</th>
+          <td><input type="text" class="hw-input sync-company"></td>
+        </tr>
+        <tr>
+          <th>요청일시</th>
+          <td><input type="text" class="hw-input" id="reqRequestDate"></td>
+        </tr>
+        <tr>
+          <th>검사일시</th>
+          <td><input type="text" class="hw-input sync-date-time"></td>
+        </tr>
+      </table>
+
+      <div class="sec-heading">□ 유해화학물질 취급시설 검사·진단 안전확보 요청 사항</div>
+      <div style="font-size:10.2px; line-height:1.38; padding:4px 6px; border:1px solid #333;">
+        <div style="font-weight:700;">○ 원활한 검사·진단 진행 준비</div>
+        <div style="padding-left:8px;">
+          - 검사 시설에 숙달된 현장 인솔자(안전담당자) 배정 및 TBM 시 위험시설 안전 현황 확인·설명<br>
+          - 사업장 담당자 검사 시설 검사·진단 시 위험 요소 사전 확인<br>
+          - 검사 지연될 수 있는 사업장 내 자체 작업 사전 일정 조정
+        </div>
+
+        <div style="font-weight:700; margin-top:4px;">○ 위험시설 현황 고지 및 안전 검사 환경 준비(TBM 시 안전 현황 확인)</div>
+        <div style="padding-left:8px;">
+          - 고소 검사·진단(2m 이상 상부 확인 필요 시설, 저장탱크 탱크로리 등)<br>
+          <span style="font-size:9.5px; color:#333;">※ 고소작업대, 말비계, A형 사다리를 사용해야 하는 시설은 필수 기재</span>
+        </div>
+        <table class="official-table" style="margin:2px 0 4px; text-align:center;">
+          <colgroup><col style="width:35%;"><col style="width:20%;"><col style="width:25%;"><col style="width:20%;"></colgroup>
+          <tr><th>설비명(시설)</th><th>높이(M)</th><th>승강설비</th><th>해당없음</th></tr>
+          <tr>
+            <td><input type="text" class="hw-input" style="text-align:center;"></td>
+            <td><input type="text" class="hw-input" style="text-align:center;"></td>
+            <td><input type="text" class="hw-input" style="text-align:center;"></td>
+            <td><span class="chk-box handwriting" onclick="toggleCheck(this)">☑</span></td>
+          </tr>
+        </table>
+
+        <div style="padding-left:8px;">
+          - 그 외 위험설비(자유 기재) <span style="font-size:9.5px;">※ 회전체 보호덮개가 파손되어 있을 경우 필수 기재</span>
+        </div>
+        <table class="official-table" style="margin:2px 0 2px; text-align:center;">
+          <colgroup><col style="width:35%;"><col style="width:45%;"><col style="width:20%;"></colgroup>
+          <tr><th>설비명</th><th>위험요인</th><th>해당없음</th></tr>
+          <tr>
+            <td><input type="text" class="hw-input" style="text-align:center;"></td>
+            <td><input type="text" class="hw-input" style="text-align:center;"></td>
+            <td><span class="chk-box handwriting" onclick="toggleCheck(this)">☑</span></td>
+          </tr>
+        </table>
+        <div style="font-size:9.5px; padding-left:8px; margin-bottom:3px;">* 위험요인: 고온/저온설비, 협소공간, 증기/분진 발생, 연안/해안 등</div>
+
+        <div style="font-weight:700;">○ 작업구역 설정 및 안전관리 준비</div>
+        <div style="padding-left:8px;">
+          - 검사 작업구역 설정(검사시설 배치도 준비) 및 검사 진행 시 출입 통제 조치<br>
+          - 위험기계·기구에 대한 방호조치 확인 및 상태 유지<br>
+          - 재해예방물품(소화기, 긴급세척시설 등) 도면 및 비상대피로 준비<br>
+          - 검사·진단 시 사업장 안전담당자 상시 입회
+        </div>
+
+        <div style="font-weight:700; margin-top:3px;">○ 고소작업</div>
+        <div style="padding-left:8px;">
+          - 안전난간 및 승강설비(계단, 수직사다리) 적합 설치 여부 확인<br>
+          - 고정계단: 안전난간(상부·중간 난간대, 발끝막이판) 견고성 확인<br>
+          - 수직사다리(높이 7m 이상): 등받이울 또는 추락방지시스템 설치 및 견고성 확인<br>
+          <span style="font-size:9.5px;">※ 등받이울: 바닥에서 2.5m 지점부터 설치(안전보건규칙 제24조제1항) / 설치 곤란 시 레일형 추락방지시스템 견고성 확인 / 사다리식 통로의 길이가 10미터 이상: 5미터 이내마다 계단참 설치</span><br>
+          - 탱크 상부 안전대 부착 가능 지점(고리·구조물 등) 유무 확인<br>
+          - 고소작업대(필요시): 안전점검 및 운전자 운전자격증 확인 / 말비계 및 A형사다리(필요시): 안전인증 제품 확인
+        </div>
+
+        <div style="font-weight:700; margin-top:3px;">○ 실내공간</div>
+        <div style="padding-left:8px;">
+          - 배출시설 작동 및 실내 환기 상태 확인 / 검사 이동 경로 상 적재물 정리 및 협소 공간 검사 동선 확인
+        </div>
+
+        <div style="font-weight:700; margin-top:3px;">○ 사고 발생 등 비상 시 협조 요청</div>
+        <div style="padding-left:8px;">
+          - 안전관리자 등 비상 연락체계, 구조장비 위치, 구조 동선 등 사전 공유<br>
+          - 비상 시, 119 신고(고소 높이 정확히 안내) 및 즉각적인 구조·구호 지원 / 중상해 발생 시, 지정 병원(또는 가장 가까운 응급기관) 이송 지원
+        </div>
+
+        <div style="font-weight:700; margin-top:3px;">○ 기타: 특수 안전보호구 필요 시 검사자 2인분 준비</div>
+      </div>
+    </div>
+
+    <table class="official-table" style="margin-top:6px;">
+      <colgroup><col style="width:32%;"><col style="width:43%;"><col style="width:25%;"></colgroup>
+      <tr>
+        <th>사업장 안전점검 확인자 성명</th>
+        <td><input type="text" class="hw-input" id="reqSiteManager" placeholder="사업장 담당자 성명 입력"></td>
+        <td class="sig-cell" onclick="openSigModal('site_req')" title="클릭하여 현장 확인자 즉석 서명">
+          <span id="sig-site_req-wrap"><span style="color:#666;">(인)</span></span>
+        </td>
+      </tr>
+    </table>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 서류 4: 수시 위험성평가 체크리스트 (출장 후 - 사후) - 1페이지 완결 -->
+  <!-- ===================================================================== -->
+  <div id="doc-risk-post" class="a4-page">
+    <div style="font-size:13px; font-weight:700; text-align:center; margin-bottom:3px; border-bottom:1.5px solid #000; padding-bottom:2px;">
+      유해화학물질 취급시설 검사·안전진단·지원사업 수시 위험성평가(체크리스트)
+    </div>
+    <table class="official-table dense-table" style="margin-bottom:2px;">
+      <tr>
+        <td colspan="2">○ (부명) <input type="text" class="hw-input sync-dept" style="width:80%;"></td>
+        <td colspan="2">○ (평가대상) <input type="text" class="hw-input sync-eval-target" style="width:74%;"></td>
+      </tr>
+      <tr>
+        <td>○ (평가기간) <input type="text" class="hw-input sync-date-short" style="width:55%;"></td>
+        <td>○ (평가자) <input type="text" class="hw-input sync-inspector" style="width:55%;"></td>
+        <td colspan="2" class="sig-cell" onclick="openSigModal('inspector')" style="height:16px; text-align:left; padding-left:4px;">
+          ○ (확인자) <span id="sig-inspector-risk-wrap"></span>
+        </td>
+      </tr>
+    </table>
+    <div id="riskTablePostContainer" style="flex:1; display:flex; flex-direction:column;"></div>
+    <div style="font-size:8px; margin-top:2px; line-height:1.2;">
+      ※(공통) 2인 1조 작업, TBM 시 수시위험성 평가 안전보건조치 재확인<br>
+      확인자 결재 방안 (관리감독자: 1달 단위 취합 후 내부결재, 안전보건감독자: MIS 작업완료 첨부파일에 포함)
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 서류 5: TBM(Tool Box Meeting) 활동일지 (출장 후) - 1페이지 완결 -->
+  <!-- ===================================================================== -->
+  <div id="doc-tbm" class="a4-page">
+    <div>
+      <div class="doc-header-title">TBM(Tool Box Meeting) 활동일지</div>
+      <table class="official-table">
+        <colgroup>
+          <col style="width:16%;">
+          <col style="width:44%;">
+          <col style="width:18%;">
+          <col style="width:22%;">
+        </colgroup>
+        <tr>
+          <th>일 시</th>
+          <td><input type="text" class="hw-input sync-date-time"></td>
+          <th>작업날짜와 동일함</th>
+          <td style="text-align:center;">
+            <span class="chk-box handwriting" onclick="toggleCheck(this)">■ 예</span> &nbsp;
+            <span class="chk-box handwriting" onclick="toggleCheck(this)">□ 아니오</span>
+          </td>
+        </tr>
+        <tr>
+          <th>작 업 명</th>
+          <td><input type="text" class="hw-input sync-worktype"></td>
+          <th>TBM 장소</th>
+          <td><input type="text" class="hw-input sync-company"></td>
+        </tr>
+        <tr>
+          <th>작업내용</th>
+          <td><input type="text" class="hw-input sync-target-detail"></td>
+          <th>위험성평가 실시 여부</th>
+          <td style="text-align:center;">
+            <span class="chk-box handwriting" onclick="toggleCheck(this)">■ 예</span> &nbsp;
+            <span class="chk-box handwriting" onclick="toggleCheck(this)">□ 아니오</span>
+          </td>
+        </tr>
+      </table>
+
+      <table class="official-table" style="margin-top:5px;">
+        <colgroup>
+          <col style="width:7%;">
+          <col style="width:43%;">
+          <col style="width:50%;">
+        </colgroup>
+        <tr>
+          <th colspan="2">잠재위험요인</th>
+          <th>대 책</th>
+        </tr>
+        <tr>
+          <th>1</th>
+          <td><textarea class="hw-textarea" rows="2" id="tbmHazard1" oninput="syncTbmCheckHazards()">차고지·옥외 바닥 물기 및 결빙으로 인한 미끄럼·전도 위험</textarea></td>
+          <td><textarea class="hw-textarea" rows="2" id="tbmMeasure1">미끄럼 방지 안전화 착용, 이동 전 바닥 상태 확인 및 보행 시 전방 주시</textarea></td>
+        </tr>
+        <tr>
+          <th>2</th>
+          <td><textarea class="hw-textarea" rows="2" id="tbmHazard2" oninput="syncTbmCheckHazards()">유해화학물질 취급설비·밸브 점검 시 잔류액 및 유증기 노출 위험</textarea></td>
+          <td><textarea class="hw-textarea" rows="2" id="tbmMeasure2">내화학 보호장갑·보안경·방독마스크 착용 및 환기·배출설비 가동 확인</textarea></td>
+        </tr>
+        <tr>
+          <th>3</th>
+          <td><textarea class="hw-textarea" rows="2" id="tbmHazard3" oninput="syncTbmCheckHazards()">협소 배관부 및 상부 구조물 점검 시 머리 부딪힘·추락 위험</textarea></td>
+          <td><textarea class="hw-textarea" rows="2" id="tbmMeasure3">안전모 턱끈 체결, 사다리 3점 지지 준수 및 사업장 담당자 인솔 이동</textarea></td>
+        </tr>
+        <tr>
+          <th colspan="2">선정 중점위험요인</th>
+          <th>대 책</th>
+        </tr>
+        <tr>
+          <td colspan="2"><textarea class="hw-textarea" rows="2" id="tbmFocusHazard">차고지·옥외 바닥 물기 및 결빙으로 인한 미끄럼·전도 위험</textarea></td>
+          <td><textarea class="hw-textarea" rows="2" id="tbmFocusMeasure">미끄럼 방지 안전화 착용, 이동 전 바닥 상태 확인 및 보행 시 전방 주시</textarea></td>
+        </tr>
+      </table>
+
+      <table class="official-table" style="margin-top:5px;">
+        <colgroup>
+          <col style="width:24%;">
+          <col style="width:52%;">
+          <col style="width:24%;">
+        </colgroup>
+        <tr>
+          <th>TBM 리더 확인(서명)</th>
+          <td><input type="text" class="hw-input sync-inspector"></td>
+          <td class="sig-cell" onclick="openSigModal('inspector')" title="내 서명 관리">
+            <span id="sig-inspector-tbm1-wrap">(서명)</span>
+          </td>
+        </tr>
+      </table>
+
+      <div class="sec-heading">■ 작업 전 일일 안전점검 시행 결과</div>
+      <table class="official-table">
+        <colgroup>
+          <col style="width:32%;">
+          <col style="width:24%;">
+          <col style="width:44%;">
+        </colgroup>
+        <tr>
+          <th>잠재위험요소(중점위험 포함)</th>
+          <th>조치여부</th>
+          <th>'아니오'인 경우 조치 내용</th>
+        </tr>
+        <tr>
+          <td id="tbmCheckHazard1">1. 현장 이동로 및 바닥 안전상태</td>
+          <td style="text-align:center;"><span class="chk-box handwriting" onclick="toggleCheck(this)">■ 예</span> &nbsp;<span class="chk-box handwriting" onclick="toggleCheck(this)">□ 아니오</span></td>
+          <td><input type="text" class="hw-input"></td>
+        </tr>
+        <tr>
+          <td id="tbmCheckHazard2">2. 개인보호구 착용 및 설비 방호조치</td>
+          <td style="text-align:center;"><span class="chk-box handwriting" onclick="toggleCheck(this)">■ 예</span> &nbsp;<span class="chk-box handwriting" onclick="toggleCheck(this)">□ 아니오</span></td>
+          <td><input type="text" class="hw-input"></td>
+        </tr>
+        <tr>
+          <td id="tbmCheckHazard3">3. 중점위험요인 사전 안전조치 이행</td>
+          <td style="text-align:center;"><span class="chk-box handwriting" onclick="toggleCheck(this)">■ 예</span> &nbsp;<span class="chk-box handwriting" onclick="toggleCheck(this)">□ 아니오</span></td>
+          <td><input type="text" class="hw-input"></td>
+        </tr>
+        <tr>
+          <td colspan="3">
+            <strong>위험요인 중 조치가 되지 않은 사항, 작업자의 TBM내용 숙지 여부 중점체크:</strong>
+            <input type="text" class="hw-input" value="전원 보호구 착용 및 TBM 핵심 위험요인·비상대피로 숙지 완료">
+          </td>
+        </tr>
+        <tr>
+          <td colspan="3">
+            <strong>작업 후 종료 미팅(중점대책의 실효성):</strong>
+            <input type="text" class="hw-input" value="중점 안전대책 이행으로 아차사고 및 안전사고 없이 검사 종료">
+          </td>
+        </tr>
+      </table>
+    </div>
+
+    <div>
+      <div class="sec-heading">■ 참석자 확인 (TBM에 참여하지 않은 작업자를 확인하여 미팅 참석 유도)</div>
+      <table class="official-table" style="text-align:center;">
+        <colgroup>
+          <col style="width:12%;"><col style="width:13%;"><col style="width:12%;"><col style="width:13%;">
+          <col style="width:12%;"><col style="width:13%;"><col style="width:12%;"><col style="width:13%;">
+        </colgroup>
+        <tr>
+          <th colspan="4">공 단 (소속: <input type="text" class="hw-input" style="width:95px; display:inline-block;" value="화학시설검사2부">)</th>
+          <th colspan="4">사 업 장 (소속: <input type="text" class="hw-input sync-company" style="width:95px; display:inline-block;">)</th>
+        </tr>
+        <tr>
+          <th>이름</th><th>서명</th><th>이름</th><th>서명</th>
+          <th>이름</th><th>서명</th><th>이름</th><th>서명</th>
+        </tr>
+        <tr>
+          <td><input type="text" class="hw-input sync-inspector" style="text-align:center;"></td>
+          <td class="sig-cell" onclick="openSigModal('inspector')"><span id="sig-inspector-tbm2-wrap">(인)</span></td>
+          <td><input type="text" class="hw-input sync-partner" style="text-align:center;"></td>
+          <td class="sig-cell" onclick="openSigModal('partner')" title="동행자 서명"><span id="sig-partner-tbm-wrap">(서명)</span></td>
+          <td><input type="text" class="hw-input sync-site-mgr" style="text-align:center;" placeholder="입회자"></td>
+          <td class="sig-cell" onclick="openSigModal('site_tbm')" title="사업장 담당자 서명"><span id="sig-site_tbm-wrap">(서명)</span></td>
+          <td><input type="text" class="hw-input" style="text-align:center;"></td>
+          <td></td>
+        </tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 서류 6: 위험작업 체크리스트 (출장 후) - 원본 38개 세부항목 전수 1페이지 완결 -->
+  <!-- ===================================================================== -->
+  <div id="doc-checklist" class="a4-page">
+    <div style="font-size:14px; font-weight:700; text-align:center; margin-bottom:3px; border-bottom:1.5px solid #000; padding-bottom:2px;">
+      위험작업 체크리스트
+    </div>
+    <table class="official-table dense-table" style="margin-bottom:2px;">
+      <colgroup>
+        <col style="width:14%;">
+        <col style="width:36%;">
+        <col style="width:14%;">
+        <col style="width:36%;">
+      </colgroup>
+      <tr>
+        <th>작업 일시</th>
+        <td><input type="text" class="hw-input sync-date-kr"></td>
+        <th>신청자</th>
+        <td class="sig-cell" onclick="openSigModal('inspector')" style="height:18px; text-align:left; padding-left:4px;">
+          <input type="text" class="hw-input sync-inspector" style="width:70px; display:inline-block;">
+          <span id="sig-inspector-chk-wrap">(인)</span>
+        </td>
+      </tr>
+      <tr>
+        <th>작업 내용</th>
+        <td><input type="text" class="hw-input sync-worktype"></td>
+        <th rowspan="2">사업장<br>담당자</th>
+        <td rowspan="2" class="sig-cell" onclick="openSigModal('site_chk')" style="height:24px;" title="사업장 담당자 즉석 서명">
+          <input type="text" class="hw-input sync-site-mgr" style="width:80px; text-align:center;" placeholder="담당자명">
+          <span id="sig-site_chk-wrap">(인)</span>
+        </td>
+      </tr>
+      <tr>
+        <th>작업 공간</th>
+        <td><input type="text" class="hw-input sync-company"></td>
+      </tr>
+      <tr>
+        <th>작업 인원</th>
+        <td colspan="3"><input type="text" class="hw-input sync-members"></td>
+      </tr>
+    </table>
+
+    <div id="workChecklistContainer" style="flex:1; display:flex; flex-direction:column;"></div>
+
+    <table class="official-table dense-table" style="margin-top:2px;">
+      <colgroup><col style="width:14%;"><col style="width:86%;"></colgroup>
+      <tr>
+        <th>비고</th>
+        <td>
+          <span>※ 안전점검 확인자 의견사항: </span>
+          <input type="text" class="hw-input" style="width:75%; display:inline-block;" value="이상 없음 (2인 1조 안전수칙 준수 및 TBM 실시 후 검사 완료)">
+        </td>
+      </tr>
+    </table>
+    <div style="text-align:center; font-weight:700; font-size:8.5px; margin-top:2px;">
+      ※ 검사 전 및 검사 중 위험상황 인지 시 즉각 작업중지 요청[사유 불문]
+    </div>
+  </div>
+
+</div>
+
+<!-- ==================== 서명 패드 모달 ==================== -->
+<div id="sigModal" class="modal-backdrop">
+  <div class="modal-card">
+    <h3 id="sigModalTitle">자필 서명 등록</h3>
+    <p id="sigModalDesc">아래 패드에 마우스나 손가락으로 서명하세요. '내 서명'은 이 기기에 저장되어 6종 서류 전체에 자동으로 들어갑니다.</p>
+    <canvas id="sigCanvas" class="sig-pad" width="420" height="170"></canvas>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-subtle btn-mini" onclick="clearCanvas()">지우기</button>
+      <div style="display:flex; gap:8px;">
+        <button type="button" class="btn btn-subtle" onclick="closeSigModal()">취소</button>
+        <button type="button" class="btn btn-primary" onclick="saveSignature()">서명 적용하기</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== Gemini API 키 설정 모달 ==================== -->
+<div id="apiModal" class="modal-backdrop">
+  <div class="modal-card">
+    <h3>무료 Gemini API 키 설정</h3>
+    <p>Google AI Studio에서 무료로 발급받은 API 키(<code>AIza...</code>)를 넣으면, 폰으로 찍은 현장 사진에서 위험요인을 AI가 뽑아 TBM 일지와 수시위험성평가를 자동으로 채워줘요.<br>※ 키는 외부로 보내지 않고 <strong>이 기기 브라우저에만</strong> 저장됩니다.</p>
+    <input type="password" id="geminiApiKeyInput" placeholder="AIzaSy... API 키 붙여넣기" autocomplete="off">
+    <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:12px;">
+      <button type="button" class="btn btn-subtle" onclick="closeApiModal()">닫기</button>
+      <button type="button" class="btn btn-primary" onclick="saveApiKey()">키 저장하기</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+// ==================== 0. 저장 키 (모두 이 브라우저 localStorage 전용) ====================
+const STORAGE = {
+  trip: 'safeFocusTripState',
+  form: 'safeFocusFormState',
+  sig: 'safeFocusInspectorSig',
+  sigPartner: 'safeFocusPartnerSig',
+  sigSite: 'safeFocusSiteSig',
+  myName: 'safeFocusMyName',
+  api: 'safeFocusGeminiKey',
+  partners: 'safeFocusPartners',
+  docFit: 'safeFocusDocFit',
+  weekly: 'safeFocusWeeklySched'
+};
+
+// ==================== 1. 원본 양식 데이터 정의 (한 글자도 임의 수정 없음) ====================
+const RISK_ITEMS = [
+  { cat: '1. 기계·설비 위험요인', isCat: true },
+  { no: '1-1', hazard: '설비 및 회전체에 옷 머리카락 끼임 감김 위험', measure: '· 회전체 방호조치 요청(안전확보 요청서)\n· 각반 등 착용(개인보호구)', def: '적정' },
+  { no: '1-2', hazard: '상부 구조물 및 배관에 머리 부딪힘 위험', measure: '· 사업장 담당자 인솔에 따라 현장업무 수행\n· 안전 시야 확보 후 검사', def: '적정' },
+  { no: '1-3', hazard: '설비 협소공간 검사 시 부딪힘·끼임 위험', measure: '· 사업장 담당자 인솔에 따라 현장업무 수행\n· 안전 시야 확보 후 검사', def: '적정' },
+  { no: '1-4', hazard: '검사시설 상부 및 주변 가동 설비로 인한 낙하접촉 위험', measure: '· 검사 진행 중 해당 설비 가동 중지 요청(안전확보요청서)\n· 안전모 및 안전화 착용(개인보호구)', def: '적정' },
+  { cat: '2. 추락·전도 위험요인', isCat: true },
+  { no: '2-1', hazard: '저장시설 상부 등 고소시설 검사 시 추락 위험', measure: '· 점검 전 사다리 파손·부식·체결상태 확인(안전확보요청서)\n· 안전성이 검증된 안전대 착용(개인보호구)', def: '해당없음' },
+  { no: '2-2', hazard: '해안/연안가 근처 시설 검사 시 추락위험', measure: '· 사업장 담당자 인솔에 따라 현장업무 수행\n· 구명조끼 등 특수보호구 착용(안전확보요청서)', def: '해당없음' },
+  { no: '2-3', hazard: '개구부 및 방해물(출입문 문턱 포함)로 인한 넘어짐', measure: '· 사업장 담당자 인솔에 따라 현장업무 수행\n· 이동 시 항상 전방 주시 및 각반 등 착용(개인보호구)', def: '적정' },
+  { no: '2-4', hazard: '바닥 물기 이물질로 인한 미끄러짐 위험', measure: '· 미끄럼 방지 안전화 착용(개인보호구)\n· 검사 전 바닥 상태 확인', def: '적정' },
+  { cat: '3. 전기·정전기 위험요인', isCat: true },
+  { no: '3-1', hazard: '인화성물질 취급시설 점검 중 정전기 발생으로 점화 및 화재 위험', measure: '· 폭발위험장소 구분도 주지 / 인화성 물질 취급시설 접지상태 확인 후 검사\n· 검사 중 검사시설 인근 작업 조정 요청(안전확보요청서)', def: '적정' },
+  { cat: '4. 화학물질 위험요인', isCat: true },
+  { no: '4-1', hazard: '고체 유해화학물질 취급 시설, 분진노출로 건강장애 위험', measure: '· 방진마스크 착용(개인보호구)\n· 환기 상태 및 배출설비 가동 확인 후 검사(안전확보요청서)', def: '해당없음' },
+  { no: '4-2', hazard: '개구부 및 설비 내 증기 발생으로 인한 흡입·노출 위험', measure: '· 방독면 등 착용(개인보호구)\n· 환기 상태 및 배출설비 가동 확인 후 검사(안전확보요청서)', def: '적정' },
+  { no: '4-3', hazard: '도금시설 등 용기에서 발생하는 가스·에어로졸·흄 노출 위험', measure: '· 방독면 등 착용(개인보호구)\n· 환기 상태 및 배출설비 가동 확인 후 검사(안전확보요청서)', def: '해당없음' },
+  { no: '4-4', hazard: '입출하시설 주변 화학물질 증기 누출로 인한 작업자 노출 위험', measure: '· 방독면 등 착용(개인보호구)\n· 입출하시설 미가동 시 검사', def: '적정' },
+  { cat: '5. 화상 위험요인', isCat: true },
+  { no: '5-1', hazard: '고온설비 접촉으로 인한 화상 위험(열처리시설, 스팀라인 등)', measure: '· 사업장 담당자 인솔에 따라 현장업무 수행\n· 보호장갑 등 착용(개인보호구)', def: '해당없음' },
+  { cat: '6. 작업환경(소음·온열·한랭) 위험요인', isCat: true },
+  { no: '6-1', hazard: '취급시설 가동 중 소음으로 인한 청력 피해 발생 위험', measure: '· 귀마개 착용(개인보호구)', def: '적정' },
+  { no: '6-2', hazard: '여름철 폭염으로 인한 일사병, 열사병 위험', measure: '· 시간당 15분 이상의 검사 휴식시간 준수\n· 팔토시, 식염포도당 등 지급(계절별 개인보호구)', def: '해당없음' },
+  { no: '6-3', hazard: '겨울철 한파로 인한 동상 위험', measure: '· 방한용품 착용(계절별 개인보호구)', def: '적정' },
+  { cat: '7. 충돌 위험요인', isCat: true },
+  { no: '7-1', hazard: '현장점검 이동 및 검사 중 작업차량·지게차 등과 충돌 위험', measure: '· 작업구역 설정(안전확보요청서) 및 안전 시야 확보 후 검사\n· 사업장 담당자 인솔에 따라 안전통로로 이동', def: '적정' },
+  { no: '7-2', hazard: '차량 이동 공간(사외배관 차고지 등) 교통사고 위험', measure: '· 1인 차량감시자 지정(부검사자 또는 사업장 담당자)', def: '적정' },
+  { cat: '8. 낙하·비래 위험요인', isCat: true },
+  { no: '8-1', hazard: '보관시설 적재물 떨어짐', measure: '· 검사 이동 경로 상 적재물 정리 요청(안전확보요청서)\n· 사업장 담당자 인솔에 따라 현장업무 수행', def: '적정' }
+];
+
+// 원본 4. 위험작업 체크리스트의 모든 세부 항목(전수 수록)
+const CHECKLIST_SECTIONS = [
+  {
+    sec: '첨부서류',
+    items: [
+      '1) 작업계획서 대상 작업을 확인하고 작업계획서를 작성하였는가?',
+      '2) 작업시작 전 점검표 대상 작업을 확인하고 점검표를 작성하였는가?',
+      '3) 작업 절차에 대한 위험성평가 사항을 확인하였는가?'
+    ]
+  },
+  {
+    sec: '출장 전 요청사항 (검사 전)',
+    items: [
+      '1) 유해화학물질 취급시설 위험 설비 및 안전조치 사항을 사업장에 요청하였는가?(취급물질, 고위험설비, 고위험작업 여부 등)',
+      '1-1) 작업구역 설정을 사업장에 요청하였는가?(출입경고 등 안전표지)',
+      '1-2) 고위험 설비에 대한 정보 및 안전조치를 사업장에 요청하였는가?',
+      '1-3) 위험기계, 기구에 대한 방호조치를 사업장에 요청하였는가?',
+      '1-4) 재해예방물품(소화기 및 긴급세척시설 등)의 위치 및 대피로를 요청하였는가?'
+    ]
+  },
+  {
+    sec: '출장 전 확인사항 (검사 출발 전)',
+    items: [
+      '1) 출장계획(인원, 기간, 이동수단 등)은 수립되었는가?',
+      '1-1) 작업 인원은 2인 1조로 배치되었는가?',
+      '1-2) 단독작업금지 관련 규정은 준수하였는가?',
+      '2) 작업지휘자(선임검사자) 선임되었는가?',
+      '3) 필요한 안전교육(근로자주도형 안전사고예방제도 등)을 숙지하고 있는가?',
+      '4) 해당 작업에 적합한 개인보호장구를 준비 및 관리 상태를 확인하였는가?',
+      '5) 차량 내 소화기, 응급키트 및 개인 안전보호구가 적절히 비치되었는가?'
+    ]
+  },
+  {
+    sec: '안전 이동',
+    items: [
+      '1) 차량을 운전하기에 몸상태는 적절한가?',
+      '2) 차량은 지정된 곳에 주차하였는가?',
+      '3) 차량사고 시 대처요령에 대해 알고 있는가?'
+    ]
+  },
+  {
+    sec: '현장 작업 도착 후 안전 허가 확인 사항',
+    items: [
+      '1) 기상상태는 작업이 가능한 조건인가?',
+      '1-1) 온열 및 한랭질환 예방조치가 되었는가?',
+      '2) 작업 구역 설정은 완료되었는가?(출입경고 등 안전표지)',
+      '3) 개인보호장구는 착용하였는가?',
+      '4) 사전 위험성 확인 및 필요한 예방조치를 확인하였는가?',
+      '4-1) 신규 위험 요인은 발견되었는가?',
+      '4-2) 신규 위험 요인에 대한 예방조치는 되었는가?',
+      '5) 작업위험 및 안전수칙 등 필요한 안전교육은 숙지하였는가?',
+      '6) 위험기계, 기구에 대한 방호조치가 되었는가?',
+      '7) 재해예방물품(소화기 및 긴급세척시설)의 위치 및 대피로를 확인하였는가?',
+      '7-1) 작업장 정리정돈 및 안전통로 확보가 되었는가?',
+      '9) 작업 지휘자는 입회하였는가?'
+    ]
+  },
+  {
+    sec: '추가 확인 사항 (검사·진단 수행 업무)',
+    items: [
+      '1) 고위험 설비 및 고위험 작업 안전조치를 확인하였는가?',
+      '2) 그 외 요청사항(공단 → 사업장)은 조치가 완료되었는가?',
+      '3) 작업에 대한 사업장 승인은 받았는가?',
+      '4) 사업장 내 이동수칙에 대해 숙지하고 있는가?',
+      '1) 사업장에 숙련된 인솔자가 배정되었는가?',
+      '2) 안전한 작업 절차에 대해 숙지하였는가?',
+      '3) 작업 내용은 명확히 숙지하였는가?'
+    ]
+  },
+  {
+    sec: '출장 전 요청사항 (고소)',
+    items: [
+      '1) 사전 위험성 확인 및 필요한 예방조치를 사업장에 하였는가?',
+      '2) 고소작업대를 사용하는 경우 적절한 예방조치를 하였는가?',
+      '3) 말비계, 사다리를 사용하는 경우 적절한 예방조치를 하였는가?'
+    ]
+  },
+  {
+    sec: '고소작업 안전작업 허가',
+    items: [
+      '1) 작업발판·안전난간 등 안전상태를 확인 하였는가?(해당 시)',
+      '2) 비계 및 추락방지망 설치를 확인하였는가?(해당 시)',
+      '3) 안전대(또는 보호장구) 착용 및 부착설비를 확인하였는가?',
+      '4) 고소작업대 사용 시 안전점검 및 운전자 자격을 확인하였는가?',
+      '5) 말비계·A형 사다리 사용 시 안전인증을 확인 하였는가?',
+      '6) 고소작업 시 2인 1조 작업 실시를 하였는가?(사다리 작업 시)',
+      '7) 개구부 등 추락방지덮개 고정이 되었는가?',
+      '8) 요청사항(공단 → 사업장)은 조치가 완료되었는가?'
+    ]
+  },
+  {
+    sec: '완료 확인',
+    items: [
+      '1) 작업 종료 후 작업상태 확인 및 작업 절차 중 추가 위험요인이 있는지 확인하였는가?',
+      '2) 조작설비 원상 복구 및 보호구 정비 등 정리정돈 하였는가?',
+      '3) 작업 후 시험가동으로 작업 이상유무를 확인하였는가?',
+      '4) 작업종료 확인 및 보고를 하였는가?',
+      '5) TBM 실시 및 기록을 하였는가?'
+    ]
+  }
+];
+
+// ==================== 2. 초기화 및 테이블 렌더링 ====================
+function buildRiskTable(containerId, prefix) {
+  let html = `<table class="official-table dense-table" style="height:100%;">
+    <colgroup>
+      <col style="width:6%;">
+      <col style="width:27%;">
+      <col style="width:33%;">
+      <col style="width:4.5%;">
+      <col style="width:4.5%;">
+      <col style="width:5.5%;">
+      <col style="width:19.5%;">
+    </colgroup>
+    <tr>
+      <th rowspan="2">번호</th>
+      <th colspan="2">유해·위험요인 파악</th>
+      <th colspan="3">위험성 확인 결과</th>
+      <th rowspan="2">개선대책 및 현장 조치사항</th>
+    </tr>
+    <tr>
+      <th>유해·위험요인</th>
+      <th>현재의 안전보건조치*</th>
+      <th>적정</th>
+      <th>보완</th>
+      <th>해당<br>없음</th>
+    </tr>`;
+
+  RISK_ITEMS.forEach((item, idx) => {
+    if (item.isCat) {
+      html += `<tr><td colspan="7" style="background:#f8fafc; font-weight:700;">■ ${item.cat}</td></tr>`;
+    } else {
+      const c1 = item.def === '적정' ? '✓' : '';
+      const c2 = item.def === '보완' ? '✓' : '';
+      const c3 = item.def === '해당없음' ? '✓' : '';
+      html += `<tr>
+        <td style="text-align:center;">${item.no}</td>
+        <td>${item.hazard}</td>
+        <td style="white-space:pre-line;">${item.measure}</td>
+        <td class="chk-cell handwriting" onclick="selectRiskStatus(event, '${prefix}_${idx}', 0)">${c1}</td>
+        <td class="chk-cell handwriting" onclick="selectRiskStatus(event, '${prefix}_${idx}', 1)">${c2}</td>
+        <td class="chk-cell handwriting" onclick="selectRiskStatus(event, '${prefix}_${idx}', 2)">${c3}</td>
+        <td><input type="text" class="hw-input"></td>
+      </tr>`;
+    }
+  });
+
+  // 추가(현장 특이사항 / 추가 위험요인) 행
+  html += `<tr>
+    <td style="text-align:center; font-weight:700;">■ 추가</td>
+    <td><textarea class="hw-textarea" rows="1" id="${prefix}_extraHazard" placeholder="현장 특이사항 / 추가 위험요인"></textarea></td>
+    <td><textarea class="hw-textarea" rows="1" id="${prefix}_extraMeasure" placeholder="현장 안전조치 사항"></textarea></td>
+    <td class="chk-cell handwriting" onclick="selectRiskStatus(event, '${prefix}_extra', 0)">✓</td>
+    <td class="chk-cell handwriting" onclick="selectRiskStatus(event, '${prefix}_extra', 1)"></td>
+    <td class="chk-cell handwriting" onclick="selectRiskStatus(event, '${prefix}_extra', 2)"></td>
+    <td><input type="text" class="hw-input" value="TBM 공유 및 즉시 조치"></td>
+  </tr></table>`;
+
+  document.getElementById(containerId).innerHTML = html;
+}
+
+function buildWorkChecklist() {
+  let html = `<table class="official-table dense-table" style="height:100%;">
+    <colgroup>
+      <col style="width:19%;">
+      <col style="width:74%;">
+      <col style="width:7%;">
+    </colgroup>
+    <tr>
+      <th>구분</th>
+      <th>세부 점검 항목</th>
+      <th>확인</th>
+    </tr>`;
+
+  CHECKLIST_SECTIONS.forEach(group => {
+    group.items.forEach((text, i) => {
+      html += `<tr>`;
+      if (i === 0) {
+        html += `<th rowspan="${group.items.length}">${group.sec}</th>`;
+      }
+      const defaultMark = group.sec.includes('고소') ? '□' : '☑';
+      html += `<td>${text}</td>
+        <td class="chk-cell handwriting" onclick="toggleChecklistCell(this)">${defaultMark}</td>
+      </tr>`;
+    });
+  });
+
+  html += `</table>`;
+  document.getElementById('workChecklistContainer').innerHTML = html;
+}
+
+// ==================== 3. 체크 & 동기화 상호작용 ====================
+function selectRiskStatus(e, rowKey, colIndex) {
+  const td = (e && e.currentTarget) ? e.currentTarget : (e && e.target ? e.target : null);
+  if (!td) return;
+  const tr = td.parentElement;
+  const cells = tr.querySelectorAll('td.chk-cell');
+  const already = td.textContent.trim() === '✓';
+  cells.forEach((cell, idx) => {
+    cell.textContent = (!already && idx === colIndex) ? '✓' : '';
+  });
+  scheduleSave();
+}
+
+function toggleCheck(el) {
+  const txt = el.textContent;
+  if (txt.includes('☑')) el.textContent = txt.replace('☑', '□');
+  else if (txt.includes('□')) el.textContent = txt.replace('□', '☑');
+  else if (txt.includes('■')) el.textContent = txt.replace('■', '□');
+  scheduleSave();
+}
+
+function toggleChecklistCell(td) {
+  td.textContent = (td.textContent.trim() === '☑') ? '□' : '☑';
+  scheduleSave();
+}
+
+function togglePlanTarget(isYes) {
+  const mark = document.getElementById('planTargetMark');
+  const noEl = document.getElementById('planTargetNo');
+  if (!mark || !noEl) return;
+  mark.textContent = isYes ? '■' : '□';
+  noEl.textContent = isYes ? '□ 해당없음' : '■ 해당없음';
+  scheduleSave();
+}
+
+function todayISO() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+function syncAll() {
+  const dateVal = document.getElementById('commonDate').value;
+  const timeVal = document.getElementById('commonTime').value;
+  const compVal = document.getElementById('commonCompany').value.trim();
+  const inspVal = document.getElementById('commonInspector').value.trim();
+  const partVal = document.getElementById('commonPartner').value.trim();
+  const workVal = document.getElementById('commonWorkType').value;
+  const deptVal = document.getElementById('commonDept').value.trim();
+  const targVal = document.getElementById('commonTargetDetail').value.trim();
+
+  let krDate = '';
+  let shortDate = '';
+  let reqDate = '';
+  if (dateVal) {
+    const [y, m, d] = dateVal.split('-');
+    krDate = `${y}년 ${parseInt(m, 10)}월 ${parseInt(d, 10)}일`;
+    shortDate = `${y.slice(2)}. ${parseInt(m, 10)}. ${parseInt(d, 10)}.`;
+    const rd = new Date(dateVal + 'T00:00:00');
+    rd.setDate(rd.getDate() - 1);
+    reqDate = `${rd.getFullYear()}년 ${rd.getMonth() + 1}월 ${rd.getDate()}일`;
+  }
+
+  const members = [inspVal, partVal].filter(Boolean).join(', ');
+  const evalTarget = compVal ? `${workVal}(${compVal})` : workVal;
+
+  document.querySelectorAll('.sync-date-kr').forEach(el => el.value = krDate);
+  document.querySelectorAll('.sync-date-short').forEach(el => el.value = shortDate);
+  document.querySelectorAll('.sync-date-time').forEach(el => el.value = dateVal ? `${krDate} (${timeVal})` : '');
+  document.querySelectorAll('.sync-company').forEach(el => el.value = compVal);
+  document.querySelectorAll('.sync-inspector').forEach(el => el.value = inspVal);
+  document.querySelectorAll('.sync-partner').forEach(el => el.value = partVal);
+  document.querySelectorAll('.sync-members').forEach(el => el.value = members);
+  document.querySelectorAll('.sync-worktype').forEach(el => el.value = workVal);
+  document.querySelectorAll('.sync-dept').forEach(el => el.value = deptVal);
+  document.querySelectorAll('.sync-target-detail').forEach(el => el.value = targVal || workVal);
+  document.querySelectorAll('.sync-eval-target').forEach(el => el.value = evalTarget);
+
+  const reqEl = document.getElementById('reqRequestDate');
+  if (reqEl) reqEl.value = reqDate;
+
+  localStorage.setItem(STORAGE.trip, JSON.stringify({
+    dateVal, timeVal, compVal, inspVal, partVal, workVal, deptVal, targVal
+  }));
+  updateMyNameBtn();
+  scheduleSave();
+}
+
+function setFocusExample(hazard, measure) {
+  document.getElementById('focusHazard').value = hazard;
+  document.getElementById('focusMeasure').value = measure;
+  syncHazardToDocs();
+}
+
+// focusHazard/focusMeasure → TBM 1번·중점위험, 수시위험성평가 '추가' 행
+function syncHazardToDocs() {
+  const h = document.getElementById('focusHazard').value;
+  const m = document.getElementById('focusMeasure').value;
+
+  const h1 = document.getElementById('tbmHazard1');
+  const m1 = document.getElementById('tbmMeasure1');
+  if (h1) h1.value = h;
+  if (m1) m1.value = m;
+  const fh = document.getElementById('tbmFocusHazard');
+  const fm = document.getElementById('tbmFocusMeasure');
+  if (fh) fh.value = h;
+  if (fm) fm.value = m;
+
+  const preH = document.getElementById('pre_extraHazard');
+  const preM = document.getElementById('pre_extraMeasure');
+  const postH = document.getElementById('post_extraHazard');
+  const postM = document.getElementById('post_extraMeasure');
+  if (preH) preH.value = h;
+  if (preM) preM.value = m;
+  if (postH) postH.value = h;
+  if (postM) postM.value = m;
+
+  syncTbmCheckHazards();
+  scheduleSave();
+}
+
+// TBM 잠재위험요인 1~3 → '작업 전 일일 안전점검' 잠재위험요소 1~3 자동 연동
+function syncTbmCheckHazards() {
+  const fallbacks = {
+    1: '1. 현장 이동로 및 바닥 안전상태',
+    2: '2. 개인보호구 착용 및 설비 방호조치',
+    3: '3. 중점위험요인 사전 안전조치 이행'
+  };
+  [1, 2, 3].forEach(n => {
+    const src = document.getElementById('tbmHazard' + n);
+    const dst = document.getElementById('tbmCheckHazard' + n);
+    if (!src || !dst) return;
+    const v = src.value.trim();
+    dst.textContent = v ? `${n}. ${v}` : fallbacks[n];
+  });
+  scheduleSave();
+}
+
+// ==================== 4. 전체 상태 localStorage 자동 저장 ====================
+let saveTimer = null;
+function scheduleSave() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(saveFormState, 250);
+}
+
+function initFieldKeys() {
+  let i = 0;
+  document.querySelectorAll('input, select, textarea').forEach(el => {
+    if (el.type === 'file') return;
+    if (el.id === 'geminiApiKeyInput') return;
+    if (el.closest && el.closest('.weekly-sched')) return; // 주간 일정 패널은 자체 저장 키 사용
+    el.dataset.pk = 'f' + (i++);
+  });
+  let c = 0;
+  document.querySelectorAll('span.chk-box, td.chk-cell, #planTargetMark').forEach(el => {
+    if (el.querySelector('input, textarea, select')) return;
+    el.dataset.ck = 'c' + (c++);
+  });
+}
+
+function saveFormState() {
+  if (window.__resetting) return;  // 새 출장 초기화 직후 재저장 방지
+  const values = {};
+  const checks = {};
+  document.querySelectorAll('[data-pk]').forEach(el => { values[el.dataset.pk] = el.value; });
+  document.querySelectorAll('[data-ck]').forEach(el => { checks[el.dataset.ck] = el.textContent.trim(); });
+  try {
+    localStorage.setItem(STORAGE.form, JSON.stringify({ values, checks }));
+  } catch (e) { /* 저장 공간 부족 시 조용히 무시 */ }
+}
+
+function restoreFormState() {
+  const raw = localStorage.getItem(STORAGE.form);
+  if (!raw) return false;
+  try {
+    const s = JSON.parse(raw);
+    if (s.values) {
+      document.querySelectorAll('[data-pk]').forEach(el => {
+        if (Object.prototype.hasOwnProperty.call(s.values, el.dataset.pk)) el.value = s.values[el.dataset.pk];
+      });
+    }
+    if (s.checks) {
+      document.querySelectorAll('[data-ck]').forEach(el => {
+        if (s.checks[el.dataset.ck] !== undefined) el.textContent = s.checks[el.dataset.ck];
+      });
+    }
+    return true;
+  } catch (e) { return false; }
+}
+
+function restoreTripState() {
+  const raw = localStorage.getItem(STORAGE.trip);
+  if (!raw) return;
+  try {
+    const s = JSON.parse(raw);
+    if (s.dateVal) document.getElementById('commonDate').value = s.dateVal;
+    if (s.timeVal) document.getElementById('commonTime').value = s.timeVal;
+    if (s.compVal) document.getElementById('commonCompany').value = s.compVal;
+    if (s.inspVal) document.getElementById('commonInspector').value = s.inspVal;
+    if (s.partVal) document.getElementById('commonPartner').value = s.partVal;
+    if (s.workVal) document.getElementById('commonWorkType').value = s.workVal;
+    if (s.deptVal) document.getElementById('commonDept').value = s.deptVal;
+    if (s.targVal) document.getElementById('commonTargetDetail').value = s.targVal;
+  } catch (e) {}
+}
+
+// ==================== 5. 자주 가는 동행자 저장 (로컬 전용) ====================
+function loadPartners() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(STORAGE.partners) || '[]');
+    return Array.isArray(raw) ? raw.filter(n => typeof n === 'string' && n.trim()) : [];
+  } catch (e) { return []; }
+}
+
+function renderPartnerChips() {
+  const box = document.getElementById('partnerChips');
+  if (!box) return;
+  const list = loadPartners();
+  box.innerHTML = '';
+  if (!list.length) {
+    const empty = document.createElement('span');
+    empty.className = 'partner-empty';
+    empty.textContent = '아직 저장한 동행자가 없어요';
+    box.appendChild(empty);
+    return;
+  }
+  list.forEach(name => {
+    const chip = document.createElement('span');
+    chip.className = 'partner-chip';
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'name';
+    btn.textContent = name;
+    btn.title = '동행자 칸에 채우기';
+    btn.addEventListener('click', () => applyPartner(name));
+
+    const del = document.createElement('button');
+    del.type = 'button';
+    del.className = 'del';
+    del.textContent = '×';
+    del.title = '이 동행자 삭제';
+    del.addEventListener('click', () => deletePartner(name));
+
+    chip.appendChild(btn);
+    chip.appendChild(del);
+    box.appendChild(chip);
+  });
+}
+
+function savePartnerPreset() {
+  const partner = document.getElementById('commonPartner').value.trim();
+  if (!partner) {
+    toast('동행자 이름을 먼저 입력해 주세요');
+    return;
+  }
+  let list = loadPartners().filter(n => n !== partner);
+  list.unshift(partner);
+  list = list.slice(0, 12);
+  localStorage.setItem(STORAGE.partners, JSON.stringify(list));
+  renderPartnerChips();
+  toast('⭐ 이 브라우저에만 저장했어요');
+}
+
+function applyPartner(name) {
+  document.getElementById('commonPartner').value = name;
+  syncAll();
+  toast('동행자 칸에 채웠어요');
+}
+
+function deletePartner(name) {
+  const list = loadPartners().filter(n => n !== name);
+  localStorage.setItem(STORAGE.partners, JSON.stringify(list));
+  renderPartnerChips();
+  toast('삭제했어요');
+}
+
+// ==================== 6. 탭 전환 ====================
+function showTab(targetId, btn) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+
+  const allDocs = document.querySelectorAll('.a4-page');
+  if (targetId === 'all') {
+    allDocs.forEach(d => d.classList.remove('doc-hidden'));
+  } else {
+    allDocs.forEach(d => {
+      if (d.id === targetId) d.classList.remove('doc-hidden');
+      else d.classList.add('doc-hidden');
+    });
+  }
+  applyDocFit();
+}
+
+// ==================== 7. PDF 저장 (파일명 자동) ====================
+const DOC_FILE_NAMES = {
+  'doc-plan': '작업계획서',
+  'doc-risk-pre': '수시위험성평가(사전)',
+  'doc-request': '안전확보요청서',
+  'doc-risk-post': '출장후3종통합',
+  'doc-tbm': '출장후3종통합',
+  'doc-checklist': '출장후3종통합'
+};
+
+// 6종 전체 (서류 출력 순서 = 화면 순서)
+const ALL_DOC_IDS = ['doc-plan', 'doc-risk-pre', 'doc-request', 'doc-risk-post', 'doc-tbm', 'doc-checklist'];
+
+function printAllDocs() {
+  printDocs(ALL_DOC_IDS.slice());
+}
+
+function buildPrintFileName(docIds) {
+  const dateVal = document.getElementById('commonDate').value || todayISO();
+  const parts = dateVal.split('-');
+  let ymd = '';
+  if (parts.length === 3) {
+    ymd = parts[0].slice(2) + parts[1].padStart(2, '0') + parts[2].padStart(2, '0');
+  } else {
+    ymd = dateVal.replace(/[^0-9]/g, '').slice(2, 8);
+  }
+  const name = ALL_DOC_IDS.every(id => docIds.includes(id)) ? '출장안전6종통합' : (DOC_FILE_NAMES[docIds[0]] || '서류');
+  const company = (document.getElementById('commonCompany').value || '')
+    .trim()
+    .replace(/[\\/:*?"<>|]/g, '')
+    .trim();
+  const base = `(${ymd})${name}`;
+  return company ? `${base}_${company}` : base;
+}
+
+let __baseTitle = null;  // 인쇄용 파일명으로 바꾸기 전 앱 제목
+
+function printDocs(docIds) {
+  const allDocs = Array.from(document.querySelectorAll('.a4-page'));
+  const restoreHidden = [];
+
+  allDocs.forEach(d => {
+    d.classList.remove('print-last');
+    if (docIds.includes(d.id)) {
+      d.classList.remove('print-exclude');
+      if (d.classList.contains('doc-hidden')) {
+        d.classList.remove('doc-hidden');
+        restoreHidden.push(d);
+      }
+    } else {
+      d.classList.add('print-exclude');
+    }
+  });
+
+  const included = allDocs.filter(d => docIds.includes(d.id));
+  if (included.length) included[included.length - 1].classList.add('print-last');
+
+  const originalTitle = document.title;
+  if (__baseTitle === null) __baseTitle = originalTitle;
+  document.title = buildPrintFileName(docIds);
+
+  const cleanup = () => {
+    allDocs.forEach(d => {
+      d.classList.remove('print-exclude');
+      d.classList.remove('print-last');
+    });
+    restoreHidden.forEach(d => d.classList.add('doc-hidden'));
+    document.title = __baseTitle || originalTitle;
+  };
+
+  window.addEventListener('afterprint', cleanup, { once: true });
+  try {
+    window.print();
+  } finally {
+    setTimeout(cleanup, 800);
+  }
+}
+
+// ==================== 8. 자필 서명 (기기 저장) ====================
+let currentSigTarget = 'inspector';
+const sigCanvas = document.getElementById('sigCanvas');
+const sigCtx = sigCanvas.getContext('2d');
+let drawing = false;
+
+sigCtx.lineWidth = 3;
+sigCtx.lineCap = 'round';
+sigCtx.lineJoin = 'round';
+sigCtx.strokeStyle = '#102a6b';
+
+function getPos(e) {
+  const rect = sigCanvas.getBoundingClientRect();
+  const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+  const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+  return {
+    x: (clientX - rect.left) * (sigCanvas.width / rect.width),
+    y: (clientY - rect.top) * (sigCanvas.height / rect.height)
+  };
+}
+
+function startStroke(e) {
+  drawing = true;
+  const p = getPos(e);
+  sigCtx.beginPath();
+  sigCtx.moveTo(p.x, p.y);
+}
+function moveStroke(e) {
+  if (!drawing) return;
+  const p = getPos(e);
+  sigCtx.lineTo(p.x, p.y);
+  sigCtx.stroke();
+}
+
+sigCanvas.addEventListener('mousedown', startStroke);
+sigCanvas.addEventListener('mousemove', moveStroke);
+window.addEventListener('mouseup', () => { drawing = false; });
+sigCanvas.addEventListener('touchstart', e => { e.preventDefault(); startStroke(e); }, { passive: false });
+sigCanvas.addEventListener('touchmove', e => { e.preventDefault(); moveStroke(e); }, { passive: false });
+sigCanvas.addEventListener('touchend', () => { drawing = false; });
+sigCanvas.addEventListener('touchcancel', () => { drawing = false; });
+
+const SIG_TITLES = {
+  inspector: '✍️ 내 자필 서명 등록 (6종 서류 자동 삽입 & 기기 저장)',
+  partner: '✍️ 동행자(부검사자) 서명',
+  site_req: '✍️ 사업장 안전점검 확인자 서명 (안전확보 요청서)',
+  site_tbm: '✍️ 사업장 입회자 서명 (TBM 일지)',
+  site_chk: '✍️ 사업장 담당자 서명 (위험작업 체크리스트)'
+};
+
+function openSigModal(target) {
+  currentSigTarget = target || 'inspector';
+  clearCanvas();
+  document.getElementById('sigModalTitle').textContent = SIG_TITLES[currentSigTarget] || '✍️ 서명 입력';
+  document.getElementById('sigModal').classList.add('open');
+}
+
+function closeSigModal() {
+  document.getElementById('sigModal').classList.remove('open');
+}
+
+function clearCanvas() {
+  sigCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.height);
+}
+
+function imgTag(dataUrl, alt) {
+  return `<img src="${dataUrl}" class="sig-img" alt="${alt || '서명'}">`;
+}
+
+function saveSignature() {
+  const dataUrl = sigCanvas.toDataURL('image/png');
+  if (currentSigTarget === 'inspector') {
+    localStorage.setItem(STORAGE.sig, dataUrl);
+    renderInspectorSignature(dataUrl);
+    toast('✍️ 내 서명을 저장했어요');
+  } else if (currentSigTarget === 'partner') {
+    localStorage.setItem(STORAGE.sigPartner, dataUrl);
+    renderSignatureTarget('partner', dataUrl);
+    toast('✍️ 동행자 서명을 저장했어요');
+  } else if (currentSigTarget.startsWith('site_')) {
+    localStorage.setItem(STORAGE.sigSite, dataUrl);
+    ['site_req', 'site_tbm', 'site_chk'].forEach(k => renderSignatureTarget(k, dataUrl));
+    toast('✍️ 사업장 담당자 서명을 저장했어요');
+  }
+  closeSigModal();
+}
+
+function renderSignatureTarget(target, dataUrl) {
+  const id = target === 'partner' ? 'sig-partner-tbm-wrap' : `sig-${target}-wrap`;
+  const el = document.getElementById(id);
+  if (el) el.innerHTML = imgTag(dataUrl, '서명');
+}
+
+function renderInspectorSignature(dataUrl) {
+  if (!dataUrl) return;
+  const tag = imgTag(dataUrl, '점검자서명');
+  ['sig-inspector-risk-pre-wrap', 'sig-inspector-risk-wrap', 'sig-inspector-tbm1-wrap', 'sig-inspector-tbm2-wrap', 'sig-inspector-chk-wrap'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.innerHTML = tag;
+  });
+}
+
+function renderSavedSignatures() {
+  const insp = localStorage.getItem(STORAGE.sig);
+  if (insp) renderInspectorSignature(insp);
+  const partner = localStorage.getItem(STORAGE.sigPartner);
+  if (partner) renderSignatureTarget('partner', partner);
+  const site = localStorage.getItem(STORAGE.sigSite);
+  if (site) ['site_req', 'site_tbm', 'site_chk'].forEach(k => renderSignatureTarget(k, site));
+}
+
+// ==================== 9. AI 사진 분석 (사진 무저장) ====================
+function openApiModal() {
+  document.getElementById('geminiApiKeyInput').value = localStorage.getItem(STORAGE.api) || '';
+  document.getElementById('apiModal').classList.add('open');
+}
+function closeApiModal() {
+  document.getElementById('apiModal').classList.remove('open');
+}
+function saveApiKey() {
+  const key = document.getElementById('geminiApiKeyInput').value.trim();
+  localStorage.setItem(STORAGE.api, key);
+  closeApiModal();
+  toast(key ? '🔑 API 키를 이 기기에 저장했어요' : 'API 키를 비웠어요');
+}
+
+async function handlePhotoUpload(event) {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+
+  const statusEl = document.getElementById('aiStatusMsg');
+  const apiKey = localStorage.getItem(STORAGE.api);
+
+  if (!apiKey) {
+    statusEl.textContent = '⚠️ 상단 [🔑 AI 사진분석 키 설정]에서 무료 Gemini API 키를 먼저 등록해 주세요.';
+    event.target.value = '';
+    return;
+  }
+
+  statusEl.textContent = '⏳ 현장 사진에서 유해·위험요인 분석 중... (사진은 저장되지 않고 바로 사라져요)';
+
+  try {
+    const base64Data = await resizeImageToBase64(file, 800);
+
+    const prompt = `당신은 유해화학물질 취급시설 및 운반차량 안전점검 전문가입니다.
+첨부된 현장 사진을 보고 산업안전보건법 기준 잠재 유해·위험요인 3가지와 각각의 구체적인 안전대책을 JSON 형식으로만 답해주세요.
+{
+  "h1": "핵심 위험요인 1 (한 줄)",
+  "m1": "안전대책 1 (한 줄)",
+  "h2": "위험요인 2 (한 줄)",
+  "m2": "안전대책 2 (한 줄)",
+  "h3": "위험요인 3 (한 줄)",
+  "m3": "안전대책 3 (한 줄)"
+}`;
+
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{
+          parts: [
+            { text: prompt },
+            { inline_data: { mime_type: 'image/jpeg', data: base64Data } }
+          ]
+        }]
+      })
+    });
+
+    const data = await res.json();
+    const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+    const jsonMatch = rawText.match(/\{[\s\S]*\}/);
+    if (!jsonMatch) throw new Error('분석 결과 파싱 실패');
+
+    const parsed = JSON.parse(jsonMatch[0]);
+    document.getElementById('tbmHazard1').value = parsed.h1 || '';
+    document.getElementById('tbmMeasure1').value = parsed.m1 || '';
+    document.getElementById('tbmHazard2').value = parsed.h2 || '';
+    document.getElementById('tbmMeasure2').value = parsed.m2 || '';
+    document.getElementById('tbmHazard3').value = parsed.h3 || '';
+    document.getElementById('tbmMeasure3').value = parsed.m3 || '';
+
+    setFocusExample(parsed.h1 || '', parsed.m1 || '');
+    statusEl.textContent = '✅ AI 현장 위험요소 도출 완료! TBM 일지 1~3번·중점위험과 수시위험성평가에 자동 반영했고, 사진은 바로 파기했어요.';
+    toast('✅ 위험요인 3가지를 채웠어요');
+  } catch (err) {
+    console.error(err);
+    statusEl.textContent = '❌ 사진 분석 중 오류가 났어요. API 키를 확인하거나 아래 예시 버튼을 눌러 주세요.';
+  } finally {
+    event.target.value = '';
+  }
+}
+
+function resizeImageToBase64(file, maxDim) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = e => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        let w = img.width, h = img.height;
+        if (w > maxDim || h > maxDim) {
+          if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+          else { w = Math.round(w * maxDim / h); h = maxDim; }
+        }
+        canvas.width = w;
+        canvas.height = h;
+        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
+        img.src = '';
+        canvas.width = 0;
+        canvas.height = 0;
+        resolve(dataUrl.split(',')[1]);
+      };
+      img.onerror = reject;
+      img.src = e.target.result;
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+// ==================== 10. 새 출장 초기화 (내 이름·내 서명·API 키·동행자 유지) ====================
+function resetCurrentTrip() {
+  if (!confirm('새 출장을 시작할까요?\n\n입력한 내용과 체크 상태는 모두 지워지고,\n내 이름·내 서명·API 키·자주 가는 동행자·주간 검사일정만 남습니다.')) return;
+  // 초기화 도중 beforeunload / visibilitychange 자동저장이 기존 값을 되살리지 못하게 잠금
+  window.__resetting = true;
+  clearTimeout(saveTimer);
+  localStorage.removeItem(STORAGE.form);
+  localStorage.removeItem(STORAGE.trip);
+  localStorage.removeItem(STORAGE.sigPartner);
+  localStorage.removeItem(STORAGE.sigSite);
+  location.reload();
+}
+
+// ==================== 10-1. 내 이름(점검자) 기기 저장 ====================
+function loadMyName() {
+  try { return (localStorage.getItem(STORAGE.myName) || '').trim(); } catch (e) { return ''; }
+}
+
+function updateMyNameBtn() {
+  const btn = document.getElementById('myNameSaveBtn');
+  const el = document.getElementById('commonInspector');
+  if (!btn || !el) return;
+  const saved = loadMyName();
+  const isSaved = !!saved && saved === el.value.trim();
+  btn.classList.toggle('is-saved', isSaved);
+  btn.textContent = isSaved ? '✅ 저장됨' : '💾 내 이름 저장';
+  btn.title = isSaved
+    ? '이 이름이 이 기기에 저장되어 있어요 (누르면 다시 저장)'
+    : '내 이름을 이 기기에 저장 (새 출장 초기화해도 유지)';
+}
+
+function applySavedMyName() {
+  const el = document.getElementById('commonInspector');
+  if (!el) return;
+  const saved = loadMyName();
+  if (!el.value.trim() && saved) el.value = saved;
+  updateMyNameBtn();
+}
+
+function saveMyName() {
+  const el = document.getElementById('commonInspector');
+  if (!el) return;
+  const name = el.value.trim();
+  if (!name) {
+    if (loadMyName()) {
+      if (!confirm('이 기기에 저장된 내 이름을 지울까요?')) return;
+      localStorage.removeItem(STORAGE.myName);
+      updateMyNameBtn();
+      toast('저장된 내 이름을 지웠어요');
+    } else {
+      toast('점검자 칸에 이름을 먼저 입력해 주세요');
+    }
+    return;
+  }
+  localStorage.setItem(STORAGE.myName, name);
+  updateMyNameBtn();
+  // 저장한 내 이름과 일치하는 주검사자가 주간 일정에 있으면 그 사람으로 자동 선택
+  syncWeeklyInspectorToMyName(name);
+  toast('💾 내 이름을 저장했어요 (초기화해도 남아요)');
+}
+
+// ==================== 11. 모바일 A4 미리보기 맞춤 ====================
+let docFit = localStorage.getItem(STORAGE.docFit) !== 'off';
+
+function applyDocFit() {
+  const wrapper = document.querySelector('.doc-wrapper');
+  const btn = document.getElementById('docFitBtn');
+  if (!wrapper) return;
+  const narrow = window.innerWidth <= 840;
+  const on = narrow && docFit;
+  wrapper.classList.toggle('doc-fit', on);
+  if (on) {
+    const pagePx = 210 * 96 / 25.4;
+    const available = document.documentElement.clientWidth - 20;
+    const scale = Math.min(1, Math.max(0.3, available / pagePx));
+    wrapper.style.setProperty('--doc-zoom', scale.toFixed(3));
+  }
+  if (btn) btn.textContent = docFit ? '🔍 원본 크기로 보기' : '📐 화면에 맞추기';
+}
+
+function toggleDocFit() {
+  docFit = !docFit;
+  localStorage.setItem(STORAGE.docFit, docFit ? 'on' : 'off');
+  applyDocFit();
+}
+
+// ==================== 12. 토스트 ====================
+let toastTimer = null;
+function toast(msg) {
+  const el = document.getElementById('toast');
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2300);
+}
+
+// ==================== 13. 페이지 로드 시 초기 실행 ====================
+window.addEventListener('DOMContentLoaded', () => {
+  buildRiskTable('riskTablePreContainer', 'pre');
+  buildRiskTable('riskTablePostContainer', 'post');
+  buildWorkChecklist();
+
+  // 기본값: 오늘 날짜 (없으면 오늘)
+  document.getElementById('commonDate').value = todayISO();
+
+  initFieldKeys();
+  restoreTripState();
+  restoreFormState();
+  applySavedMyName();
+
+  renderPartnerChips();
+  syncAll();
+  syncTbmCheckHazards();
+  renderSavedSignatures();
+  applyDocFit();
+  initWeeklySched();
+
+  // 입력·체크 자동 저장
+  document.addEventListener('input', scheduleSave);
+  document.addEventListener('change', scheduleSave);
+  document.addEventListener('click', e => {
+    if (e.target.closest && e.target.closest('.chk-cell, .chk-box')) scheduleSave();
+  });
+  window.addEventListener('beforeunload', saveFormState);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') saveFormState();
+  });
+
+  window.addEventListener('resize', applyDocFit);
+  window.addEventListener('beforeprint', () => {
+    const wrapper = document.querySelector('.doc-wrapper');
+    if (wrapper) wrapper.classList.remove('doc-fit');
+  });
+  window.addEventListener('afterprint', () => applyDocFit());
+});
+
+// ==================== 14. 주간 검사일정 엑셀(.xlsx) 연동 ====================
+// 외부 라이브러리 없이 ZIP 중앙 디렉터리 + DecompressionStream('deflate-raw') + DOMParser 로 .xlsx 를 읽는다.
+const WEEKLY_DAY_LABELS = ['월', '화', '수', '목', '금'];
+const WEEKLY_DAY_CHAR = { '월': 0, '화': 1, '수': 2, '목': 3, '금': 4 };
+const WEEKLY_ALL = '__all__';
+let weeklySelectedInspector = WEEKLY_ALL;
+let weeklyAppliedIdx = -1;
+
+function escHtml(v) {
+  return String(v == null ? '' : v).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+}
+
+function normPersonName(s) {
+  return String(s || '').replace(/\s+/g, '');
+}
+
+function fmtYmdISO(d) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+function loadWeeklySched() {
+  try {
+    const raw = localStorage.getItem(STORAGE.weekly);
+    if (!raw) return null;
+    const s = JSON.parse(raw);
+    if (!s || !Array.isArray(s.entries) || !Array.isArray(s.inspectors) || !Array.isArray(s.weekDates)) return null;
+    return s;
+  } catch (e) { return null; }
+}
+
+function saveWeeklySched(sched) {
+  try { localStorage.setItem(STORAGE.weekly, JSON.stringify(sched)); } catch (e) { /* 저장 공간 부족 시 무시 */ }
+}
+
+// ---------- 14-1. ZIP(.xlsx) 해부 ----------
+async function inflateRawBytes(bytes) {
+  if (typeof DecompressionStream === 'undefined') {
+    throw new Error('이 브라우저는 DecompressionStream을 지원하지 않아 .xlsx를 읽을 수 없어요');
+  }
+  const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+  const ab = await new Response(stream).arrayBuffer();
+  return new Uint8Array(ab);
+}
+
+async function unzipXlsx(buffer) {
+  const bytes = new Uint8Array(buffer);
+  const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  // EOCD(End Of Central Directory) 찾기
+  let eocd = -1;
+  const minPos = Math.max(0, bytes.length - 22 - 65535);
+  for (let i = bytes.length - 22; i >= minPos; i--) {
+    if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  }
+  if (eocd < 0) throw new Error('올바른 .xlsx(ZIP) 파일이 아니에요');
+  const total = dv.getUint16(eocd + 10, true);
+  const cdOffset = dv.getUint32(eocd + 16, true);
+  const decoder = new TextDecoder('utf-8');
+  const entries = {};
+  let p = cdOffset;
+  for (let i = 0; i < total; i++) {
+    if (p + 46 > bytes.length || dv.getUint32(p, true) !== 0x02014b50) break;
+    const method = dv.getUint16(p + 10, true);
+    const compSize = dv.getUint32(p + 20, true);
+    const nameLen = dv.getUint16(p + 28, true);
+    const extraLen = dv.getUint16(p + 30, true);
+    const commentLen = dv.getUint16(p + 32, true);
+    const localOff = dv.getUint32(p + 42, true);
+    const name = decoder.decode(bytes.subarray(p + 46, p + 46 + nameLen));
+    entries[name] = { method, compSize, localOff };
+    p += 46 + nameLen + extraLen + commentLen;
+  }
+  async function read(name) {
+    const ent = entries[name];
+    if (!ent) return null;
+    const lo = ent.localOff;
+    if (lo + 30 > bytes.length || dv.getUint32(lo, true) !== 0x04034b50) throw new Error('ZIP 항목 헤더가 손상되었어요');
+    const nl = dv.getUint16(lo + 26, true);
+    const el = dv.getUint16(lo + 28, true);
+    const start = lo + 30 + nl + el;
+    const comp = bytes.subarray(start, start + ent.compSize);
+    if (ent.method === 0) return comp;
+    if (ent.method === 8) return await inflateRawBytes(comp);
+    throw new Error('지원하지 않는 ZIP 압축 방식이에요');
+  }
+  return { names: Object.keys(entries), read };
+}
+
+// ---------- 14-2. XML 파싱 ----------
+function parseXmlBytes(bytes) {
+  const text = new TextDecoder('utf-8').decode(bytes);
+  return new DOMParser().parseFromString(text, 'application/xml');
+}
+
+function xmlEls(root, localName) {
+  return Array.from(root.getElementsByTagNameNS('*', localName));
+}
+
+function collectTextRuns(el) {
+  // <t> 직접 자식 + <r><t> 런을 순서대로 이어 붙임 (rPh 발음기호는 제외)
+  let text = '';
+  Array.from(el.children || []).forEach(ch => {
+    if (ch.localName === 't') text += ch.textContent;
+    else if (ch.localName === 'r') {
+      Array.from(ch.children || []).forEach(rn => { if (rn.localName === 't') text += rn.textContent; });
+    }
+  });
+  return text;
+}
+
+function parseSharedStrings(bytes) {
+  if (!bytes) return [];
+  const doc = parseXmlBytes(bytes);
+  return xmlEls(doc, 'si').map(si => collectTextRuns(si));
+}
+
+function colRefToIndex(ref) {
+  const m = /^([A-Z]+)/i.exec(ref || '');
+  if (!m) return -1;
+  let n = 0;
+  for (const ch of m[1].toUpperCase()) n = n * 26 + (ch.charCodeAt(0) - 64);
+  return n - 1;
+}
+
+function parseSheetRows(xmlBytes, sharedStrings) {
+  const doc = parseXmlBytes(xmlBytes);
+  const rows = [];
+  xmlEls(doc, 'row').forEach(rowEl => {
+    const cells = {};
+    let seq = 0;
+    Array.from(rowEl.children || []).forEach(cellEl => {
+      if (cellEl.localName !== 'c') return;
+      let col = colRefToIndex(cellEl.getAttribute('r'));
+      if (col < 0) col = seq;
+      seq = col + 1;
+      const t = cellEl.getAttribute('t') || '';
+      let val = '';
+      if (t === 'inlineStr') {
+        const isEl = xmlEls(cellEl, 'is')[0];
+        val = isEl ? collectTextRuns(isEl) : xmlEls(cellEl, 't').map(x => x.textContent).join('');
+      } else {
+        const vEl = xmlEls(cellEl, 'v')[0];
+        const raw = vEl ? vEl.textContent : '';
+        if (t === 's') val = sharedStrings[parseInt(raw, 10)] || '';
+        else val = raw;
+      }
+      cells[col] = String(val || '').trim();
+    });
+    rows.push(cells);
+  });
+  return rows;
+}
+
+async function readFirstSheetXml(zip) {
+  try {
+    const wbBytes = await zip.read('xl/workbook.xml');
+    const relBytes = await zip.read('xl/_rels/workbook.xml.rels');
+    if (wbBytes && relBytes) {
+      const wbDoc = parseXmlBytes(wbBytes);
+      const first = xmlEls(wbDoc, 'sheet')[0];
+      const rid = first && (first.getAttribute('r:id') || first.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id'));
+      if (rid) {
+        const relDoc = parseXmlBytes(relBytes);
+        const rel = xmlEls(relDoc, 'Relationship').find(r => r.getAttribute('Id') === rid);
+        if (rel) {
+          let target = (rel.getAttribute('Target') || '').replace(/\\/g, '/');
+          let path = target.startsWith('/') ? target.slice(1) : ('xl/' + target);
+          path = path.split('/').reduce((acc, seg) => { if (seg === '..') acc.pop(); else if (seg && seg !== '.') acc.push(seg); return acc; }, []).join('/');
+          const b = await zip.read(path);
+          if (b) return b;
+        }
+      }
+    }
+  } catch (e) { /* 아래 기본 경로로 폴백 */ }
+  const fallback = zip.names.filter(n => /^xl\/worksheets\/sheet\d+\.xml$/i.test(n)).sort()[0] || 'xl/worksheets/sheet1.xml';
+  return await zip.read(fallback);
+}
+
+// ---------- 14-3. 일정 데이터 변환 ----------
+function parseBaseDateFromFileName(name) {
+  const base = String(name || '').split(/[\\/]/).pop();
+  const m = /(20\d{2})[-_.]?(\d{2})[-_.]?(\d{2})/.exec(base);
+  if (!m) return null;
+  const y = +m[1], mo = +m[2], d = +m[3];
+  if (mo < 1 || mo > 12 || d < 1 || d > 31) return null;
+  const chk = new Date(y, mo - 1, d);
+  if (chk.getFullYear() !== y || chk.getMonth() !== mo - 1 || chk.getDate() !== d) return null;
+  return { y, m: mo, d };
+}
+
+function buildWeekDates(base) {
+  let y, mo, d;
+  if (base) { y = base.y; mo = base.m; d = base.d; }
+  else { const t = new Date(); y = t.getFullYear(); mo = t.getMonth() + 1; d = t.getDate(); }
+  const baseDate = new Date(y, mo - 1, d);
+  const offsetToMonday = (baseDate.getDay() + 6) % 7; // 월=0 ... 일=6
+  const dates = [];
+  for (let i = 0; i < 5; i++) {
+    dates.push(fmtYmdISO(new Date(y, mo - 1, d - offsetToMonday + i)));
+  }
+  return dates;
+}
+
+function parseScheduleCell(raw) {
+  const text = String(raw || '').replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!text) return null;
+  // 마지막 괄호(...) 안에 '/'가 든 코드 블록(G-261109-C001/음성군/정기검사/화관법)을 분리 — 회사명의 '(주)'는 그대로 둔다.
+  const close = text.lastIndexOf(')');
+  let open = -1;
+  if (close === text.length - 1) {
+    let depth = 0;
+    for (let i = close; i >= 0; i--) {
+      const ch = text[i];
+      if (ch === ')') depth++;
+      else if (ch === '(') { depth--; if (depth === 0) { open = i; break; } }
+    }
+  }
+  if (open > 0) {
+    const inner = text.slice(open + 1, close);
+    const before = text.slice(0, open).trim();
+    if (inner.includes('/') && before) {
+      const parts = inner.split('/').map(s => s.trim());
+      return {
+        site: before,
+        code: parts[0] || '',
+        region: parts[1] || '',
+        type: parts[2] || '',
+        law: parts.slice(3).join('/') || ''
+      };
+    }
+  }
+  return { site: text, code: '', region: '', type: '', law: '' };
+}
+
+function parseScheduleRows(rows, weekDates) {
+  let headerIdx = -1, inspCol = 2, empCol = 1;
+  let dayCols = [];
+  for (let r = 0; r < Math.min(rows.length, 20); r++) {
+    const row = rows[r] || {};
+    const vals = Object.keys(row).map(k => (row[k] || '').replace(/\s+/g, ''));
+    if (!vals.some(v => v.includes('주검사자'))) continue;
+    headerIdx = r;
+    const dayMap = {};
+    Object.keys(row).forEach(k => {
+      const col = +k;
+      const h = (row[k] || '').replace(/\s+/g, '');
+      if (h.includes('사번')) { empCol = col; return; }
+      if (h.includes('주검사자')) { inspCol = col; return; }
+      const dm = /(\d{1,2})\(([월화수목금토일])\)/.exec(h);
+      if (dm) {
+        const di = WEEKLY_DAY_CHAR[dm[2]];
+        if (di !== undefined && dayMap[di] === undefined) dayMap[di] = { col, day: di, dayNum: +dm[1] };
+      }
+    });
+    Object.keys(dayMap).forEach(di => dayCols.push(dayMap[di]));
+    if (!dayCols.length) {
+      dayCols = [0, 1, 2, 3, 4].map(i => ({ col: 3 + i, day: i }));
+    }
+    break;
+  }
+  if (headerIdx < 0) {
+    // 헤더를 못 찾으면 기본 규격(NO, 사번, 이름, 월~금)으로 간주
+    headerIdx = 0; inspCol = 2; empCol = 1;
+    dayCols = [0, 1, 2, 3, 4].map(i => ({ col: 3 + i, day: i }));
+  }
+  dayCols.sort((a, b) => a.day - b.day);
+
+  const entries = [];
+  const inspectors = [];
+  let prevInspector = '', prevEmp = '';
+  for (let r = headerIdx + 1; r < rows.length; r++) {
+    const row = rows[r] || {};
+    const cleanInsp = (row[inspCol] || '').replace(/\s+/g, ' ').trim();
+    const empRaw = (row[empCol] || '').trim();
+    const rowEntries = [];
+    dayCols.forEach(dc => {
+      const cell = row[dc.col];
+      if (!cell) return;
+      String(cell).split(/\r?\n/).map(s => s.trim()).filter(Boolean).forEach(part => {
+        const parsed = parseScheduleCell(part);
+        if (parsed && parsed.site) rowEntries.push(Object.assign({}, parsed, { day: dc.day, raw: part }));
+      });
+    });
+    if (!rowEntries.length) continue;
+    let inspector = cleanInsp, empNo = empRaw;
+    if (!inspector) { inspector = prevInspector; empNo = empNo || prevEmp; }
+    if (!inspector) continue;
+    prevInspector = inspector; prevEmp = empNo;
+    if (!inspectors.includes(inspector)) inspectors.push(inspector);
+    rowEntries.forEach(e => {
+      entries.push({
+        day: e.day,
+        weekday: WEEKLY_DAY_LABELS[e.day],
+        date: weekDates[e.day],
+        inspector,
+        empNo,
+        site: e.site,
+        code: e.code,
+        region: e.region,
+        type: e.type,
+        law: e.law,
+        raw: e.raw
+      });
+    });
+  }
+  return { entries, inspectors };
+}
+
+async function parseWeeklyExcelFile(file) {
+  const buffer = await file.arrayBuffer();
+  const zip = await unzipXlsx(buffer);
+  const sharedBytes = await zip.read('xl/sharedStrings.xml');
+  const shared = parseSharedStrings(sharedBytes);
+  const sheetBytes = await readFirstSheetXml(zip);
+  if (!sheetBytes) throw new Error('엑셀에서 시트를 찾지 못했어요');
+  const rows = parseSheetRows(sheetBytes, shared);
+  const base = parseBaseDateFromFileName(file.name);
+  const weekDates = buildWeekDates(base);
+  const parsed = parseScheduleRows(rows, weekDates);
+  if (!parsed.entries.length) throw new Error('엑셀에서 주간 검사일정을 찾지 못했어요 (헤더·셀 형식을 확인해 주세요)');
+  return {
+    fileName: file.name,
+    baseDate: base,
+    weekDates,
+    entries: parsed.entries,
+    inspectors: parsed.inspectors,
+    loadedAt: new Date().toISOString()
+  };
+}
+
+// ---------- 14-4. 화면 렌더링 & 입력 연동 ----------
+function pickWeeklyDefaultInspector(sched) {
+  if (!sched || !Array.isArray(sched.inspectors)) return WEEKLY_ALL;
+  const names = sched.inspectors;
+  const inspEl = document.getElementById('commonInspector');
+  const cands = [loadMyName(), inspEl ? inspEl.value.trim() : ''];
+  for (const cand of cands) {
+    if (!cand) continue;
+    const hit = names.find(n => normPersonName(n) === normPersonName(cand));
+    if (hit) return hit;
+  }
+  if (weeklySelectedInspector === WEEKLY_ALL || names.includes(weeklySelectedInspector)) return weeklySelectedInspector;
+  return WEEKLY_ALL;
+}
+
+function initWeeklySched() {
+  const sched = loadWeeklySched();
+  if (sched) weeklySelectedInspector = pickWeeklyDefaultInspector(sched);
+  renderWeeklySched(sched);
+}
+
+function syncWeeklyInspectorToMyName(name) {
+  const sched = loadWeeklySched();
+  if (!sched) return;
+  const hit = (sched.inspectors || []).find(n => normPersonName(n) === normPersonName(name));
+  if (!hit) return;
+  weeklySelectedInspector = hit;
+  renderWeeklySched(sched);
+}
+
+function renderWeeklySched(sched) {
+  const meta = document.getElementById('weeklySchedMeta');
+  const body = document.getElementById('weeklySchedBody');
+  const clearBtn = document.getElementById('weeklySchedClearBtn');
+  if (!meta || !body) return;
+  if (clearBtn) clearBtn.disabled = !sched;
+  if (!sched) {
+    meta.textContent = '엑셀 파일을 불러오면 월~금 일정을 클릭 한 번에 채울 수 있어요';
+    body.innerHTML = '<div class="ws-empty">📅 주간검사일정 엑셀(.xlsx)을 불러오면 월·화·수·목·금 출장 사업장·날짜·검사자를 버튼 한 번으로 채울 수 있어요. 불러온 일정은 이 브라우저에만 저장돼요.</div>';
+    return;
+  }
+  const dates = sched.weekDates || [];
+  const allEntries = sched.entries || [];
+  const total = allEntries.length;
+  meta.textContent = `${sched.fileName} · ${dates[0] || ''} ~ ${dates[4] || ''} · ${total}건`;
+
+  const names = sched.inspectors || [];
+  if (weeklySelectedInspector !== WEEKLY_ALL && !names.includes(weeklySelectedInspector)) weeklySelectedInspector = WEEKLY_ALL;
+  const sel = weeklySelectedInspector;
+  const filtered = allEntries.map((e, idx) => ({ e, idx })).filter(x => sel === WEEKLY_ALL || x.e.inspector === sel);
+
+  const options = [`<option value="${WEEKLY_ALL}"${sel === WEEKLY_ALL ? ' selected' : ''}>전체 보기 (${total}건)</option>`];
+  names.forEach(n => {
+    const cnt = allEntries.filter(e => e.inspector === n).length;
+    options.push(`<option value="${escHtml(n)}"${sel === n ? ' selected' : ''}>${escHtml(n)} (${cnt}건)</option>`);
+  });
+
+  const savedMy = loadMyName();
+  let note = '';
+  if (!savedMy) {
+    note = '💡 내 이름이 아직 저장되지 않았어요. 점검자 칸에 내 이름을 넣고 [💾 내 이름 저장]을 누르면 다음부터 내 일정이 자동으로 선택돼요.';
+  } else if (!names.some(n => normPersonName(n) === normPersonName(savedMy))) {
+    note = `💡 저장된 내 이름(${savedMy})과 일치하는 검사자가 일정에 없어 전체 보기를 표시해요.`;
+  } else if (sel !== WEEKLY_ALL && normPersonName(sel) !== normPersonName(savedMy)) {
+    note = `⚠️ 선택한 검사자(${sel})는 저장된 내 이름(${savedMy})과 달라요. 카드를 누르면 점검자 칸에 ${sel} 이름이 채워져요.`;
+  }
+
+  const today = todayISO();
+  let board = '';
+  for (let d = 0; d < 5; d++) {
+    const iso = dates[d] || '';
+    const mm = iso ? parseInt(iso.slice(5, 7), 10) : '';
+    const dd = iso ? parseInt(iso.slice(8, 10), 10) : '';
+    const dayItems = filtered.filter(x => x.e.day === d);
+    const cards = dayItems.length
+      ? dayItems.map(({ e, idx }) => {
+          const active = idx === weeklyAppliedIdx ? ' is-active' : '';
+          const badges = [];
+          if (e.region) badges.push(`<span class="ws-badge ws-badge-region">${escHtml(e.region)}</span>`);
+          if (e.type) badges.push(`<span class="ws-badge ws-badge-type">${escHtml(e.type)}</span>`);
+          if (e.law) badges.push(`<span class="ws-badge ws-badge-region">${escHtml(e.law)}</span>`);
+          const subParts = [];
+          if (sel === WEEKLY_ALL) subParts.push(e.inspector);
+          if (e.code) subParts.push(e.code);
+          return `<button type="button" class="ws-card${active}" data-idx="${idx}" data-day="${d}" onclick="applyWeeklySchedEntry(${idx})" title="${escHtml((iso + ' ' + e.site + ' — 클릭하면 입력칸에 채워요').trim())}">` +
+            `<span class="ws-card-site">${escHtml(e.site)}</span>` +
+            (badges.length ? `<span class="ws-card-badges">${badges.join('')}</span>` : '') +
+            (subParts.length ? `<span class="ws-card-sub">${escHtml(subParts.join(' · '))}</span>` : '') +
+            '</button>';
+        }).join('')
+      : '<div class="ws-empty-day">일정 없음</div>';
+    board += `<div class="ws-day${iso === today ? ' is-today' : ''}" data-day="${d}">` +
+      `<div class="ws-day-head"><span class="ws-day-name">${WEEKLY_DAY_LABELS[d]}</span><span class="ws-day-date">${iso ? `${mm}/${dd}` : ''}</span></div>` +
+      cards + '</div>';
+  }
+
+  body.innerHTML =
+    '<div class="ws-filter-row">' +
+      '<label for="weeklySchedInspector">검사자 선택</label>' +
+      `<select id="weeklySchedInspector" onchange="onWeeklyInspectorChange(this.value)">${options.join('')}</select>` +
+      `<span class="ws-count">${sel === WEEKLY_ALL ? `전체 ${total}건` : `${escHtml(sel)} ${filtered.length}건`}</span>` +
+      (note ? `<div class="ws-note">${escHtml(note)}</div>` : '') +
+    '</div>' +
+    `<div class="ws-board" id="weeklySchedBoard">${board}</div>`;
+}
+
+function onWeeklyInspectorChange(value) {
+  weeklySelectedInspector = value || WEEKLY_ALL;
+  renderWeeklySched(loadWeeklySched());
+}
+
+function handleWeeklySchedFile(event) {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+  const input = event.target;
+  input.value = '';
+  loadWeeklySchedFile(file);
+}
+
+async function loadWeeklySchedFile(file) {
+  const meta = document.getElementById('weeklySchedMeta');
+  if (meta) meta.textContent = `⏳ ${file.name} 읽는 중...`;
+  try {
+    const sched = await parseWeeklyExcelFile(file);
+    weeklyAppliedIdx = -1;
+    saveWeeklySched(sched);
+    weeklySelectedInspector = pickWeeklyDefaultInspector(sched);
+    renderWeeklySched(sched);
+    toast(`📅 주간 검사일정 ${sched.entries.length}건을 불러왔어요`);
+  } catch (err) {
+    console.warn('[주간일정] 엑셀 파싱 실패:', err);
+    const msg = (err && err.message) ? err.message : '엑셀 파일을 읽지 못했어요';
+    renderWeeklySched(loadWeeklySched());
+    if (meta) meta.textContent = `❌ ${msg}`;
+    toast(`❌ ${msg}`);
+  }
+}
+
+function clearWeeklySched() {
+  if (!loadWeeklySched()) { toast('저장된 주간 검사일정이 없어요'); return; }
+  if (!confirm('저장된 주간 검사일정을 지울까요?\n(입력 중인 출장 정보는 그대로 남아요)')) return;
+  try { localStorage.removeItem(STORAGE.weekly); } catch (e) {}
+  weeklySelectedInspector = WEEKLY_ALL;
+  weeklyAppliedIdx = -1;
+  renderWeeklySched(null);
+  toast('저장된 주간 검사일정을 지웠어요');
+}
+
+function applyWeeklySchedEntry(idx) {
+  const sched = loadWeeklySched();
+  if (!sched) return;
+  const e = (sched.entries || [])[idx];
+  if (!e) return;
+  const compEl = document.getElementById('commonCompany');
+  const dateEl = document.getElementById('commonDate');
+  const inspEl = document.getElementById('commonInspector');
+  if (!compEl || !dateEl || !inspEl) return;
+  compEl.value = e.site;
+  dateEl.value = e.date;
+  inspEl.value = e.inspector;
+  weeklyAppliedIdx = idx;
+  document.querySelectorAll('.ws-card').forEach(c => c.classList.toggle('is-active', c.dataset.idx === String(idx)));
+  syncAll();
+  const savedMy = loadMyName();
+  if (savedMy && normPersonName(savedMy) !== normPersonName(e.inspector)) {
+    toast(`✅ 사업장·날짜·점검자(${e.inspector}) 채웠어요 · 저장된 내 이름(${savedMy})과 다른 주검사자예요`);
+  } else if (!savedMy) {
+    toast(`✅ ${e.site} · ${e.date} · 점검자(${e.inspector}) 채웠어요 · 내 이름을 저장해 두면 다음엔 자동 선택돼요`);
+  } else {
+    toast(`✅ ${e.site} · ${e.date} · 점검자(${e.inspector}) 채웠어요`);
+  }
+}
+</script>
+</body>
+</html>
