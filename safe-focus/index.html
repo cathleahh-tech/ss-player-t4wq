@@ -2847,6 +2847,8 @@ function saveMyName() {
       if (!confirm('이 기기에 저장된 내 이름을 지울까요?')) return;
       localStorage.removeItem(STORAGE.myName);
       updateMyNameBtn();
+      // 내 이름 저장을 해제하면 주간일정 검사자 필터도 전체 보기로 되돌림
+      syncWeeklyInspectorToMyName('');
       toast('저장된 내 이름을 지웠어요');
     } else {
       toast('점검자 칸에 이름을 먼저 입력해 주세요');
@@ -3270,12 +3272,15 @@ function pickWeeklyDefaultInspector(sched) {
   if (!sched || !Array.isArray(sched.inspectors)) return WEEKLY_ALL;
   const names = sched.inspectors;
   const inspEl = document.getElementById('commonInspector');
-  const cands = [loadMyName(), inspEl ? inspEl.value.trim() : ''];
+  const savedMy = loadMyName();
+  const cands = [savedMy, inspEl ? inspEl.value.trim() : ''];
   for (const cand of cands) {
     if (!cand) continue;
     const hit = names.find(n => normPersonName(n) === normPersonName(cand));
     if (hit) return hit;
   }
+  // 저장된 내 이름이 있는데 일치하는 검사자가 없으면 전체 보기 (+ 안내 문구)
+  if (savedMy) return WEEKLY_ALL;
   if (weeklySelectedInspector === WEEKLY_ALL || names.includes(weeklySelectedInspector)) return weeklySelectedInspector;
   return WEEKLY_ALL;
 }
@@ -3289,9 +3294,10 @@ function initWeeklySched() {
 function syncWeeklyInspectorToMyName(name) {
   const sched = loadWeeklySched();
   if (!sched) return;
-  const hit = (sched.inspectors || []).find(n => normPersonName(n) === normPersonName(name));
-  if (!hit) return;
-  weeklySelectedInspector = hit;
+  const key = normPersonName(name);
+  const hit = key ? (sched.inspectors || []).find(n => normPersonName(n) === key) : null;
+  // 이름이 비었거나 일치하는 검사자가 없으면 전체 보기로 되돌리고 안내 문구를 다시 그림
+  weeklySelectedInspector = hit || WEEKLY_ALL;
   renderWeeklySched(sched);
 }
 
