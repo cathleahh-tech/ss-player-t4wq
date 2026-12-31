@@ -36,6 +36,14 @@ nav.tabs button.on{background:var(--sage);border-color:var(--sage);color:#fff;bo
 .chip.on{background:var(--sage-d);border-color:var(--sage-d);color:#fff}
 .chip.tag{color:#7a5a2e;border-color:#eadfc4;background:#fbf5e8}
 .chip.tag.on{background:#b98a45;border-color:#b98a45;color:#fff}
+.frow.weekrow{flex-wrap:nowrap;gap:6px}
+.weekrow .flab{width:28px}
+.weekrow select{flex:1 1 auto;min-width:0;width:100%;border:1px solid #cfdccd;background:#fff;color:var(--ink);border-radius:999px;padding:7px 8px;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer}
+.weekrow select.on{border-color:var(--sage);background:var(--sage-l);color:var(--sage-d)}
+.wknav{appearance:none;border:1px solid var(--line);background:#fff;color:var(--sage-d);border-radius:12px;width:34px;height:34px;font:inherit;font-size:17px;font-weight:800;line-height:1;cursor:pointer;padding:0;flex:none}
+.wknav:active{background:var(--sage-l)}
+.empty .chip{margin-top:8px}
+.wk-tg[hidden]{display:none}
 .searchbox input{width:100%;padding:11px 13px;border:1px solid var(--line);border-radius:12px;font:inherit;font-size:14.5px;background:#fff;color:var(--ink)}
 .searchbox input::placeholder{color:#a4ad9f}
 .progress{display:flex;align-items:center;gap:10px;margin:2px 2px 14px;font-size:12.5px;color:var(--sub);font-weight:700}
@@ -216,7 +224,7 @@ html.lj-locked body > *:not(#ljLock){visibility:hidden !important}
 
 <div class="wrap">
 <header class="hero">
-  <span class="eyebrow">유책꽃 문해1반 20주 진도 · 김해통합도서관 소장 검증</span>
+  <span class="eyebrow">20주 한글 기초 로드맵 · 김해통합도서관 소장 검증</span>
   <h1>한글·말놀이 그림책 20주 100권</h1>
   <p>매주 5권 · 연령 44개월 눈높이 · 영상 없이 집에서 하는 한글 기초 책육아. 재미·말맛·유머 그림책부터 장유도서관에서 바로 빌릴 수 있는 책을 우선으로 골랐어요.</p>
   <div class="hero-stats">
@@ -236,6 +244,12 @@ html.lj-locked body > *:not(#ljLock){visibility:hidden !important}
 <!-- TAB 1 -->
 <section class="panel on" id="t1">
   <div class="filters">
+    <div class="frow weekrow" id="weekFilter">
+      <span class="flab">주차</span>
+      <button type="button" class="wknav" id="weekPrev" aria-label="이전 주차">‹</button>
+      <select id="weekSel" aria-label="주차 선택"></select>
+      <button type="button" class="wknav" id="weekNext" aria-label="다음 주차">›</button>
+    </div>
     <div class="frow" id="grpFilter">
       <span class="flab">구간</span>
       <button type="button" class="chip on" data-g="all">전체</button>
@@ -296,6 +310,12 @@ html.lj-locked body > *:not(#ljLock){visibility:hidden !important}
 
 <!-- TAB 3 -->
 <section class="panel" id="t3">
+  <div class="filters">
+    <div class="frow weekrow" id="tgWeekFilter">
+      <span class="flab">주차</span>
+      <select id="tgWeekSel" aria-label="타관대출 주차 선택"></select>
+    </div>
+  </div>
   <div class="card">
     <h2>📋 주차별 타관대출 신청 목록</h2>
     <p class="lead">장유도서관에서 받지 못하는 <b>🔵 타관대출 </b>책만 주차별로 모았어요(총 51권). 타관대출은 <b>10권까지</b> 신청되니 1~2주치씩 나눠 신청하고, 받으실 곳은 <b>장유도서관</b>으로 하면 편해요. 「이번 주 타관 목록 복사」를 눌러 신청 화면에 붙여 넣어 쓰세요.</p>
@@ -326,7 +346,43 @@ html.lj-locked body > *:not(#ljLock){visibility:hidden !important}
   try { read = JSON.parse(localStorage.getItem(READ_KEY) || '{}') || {}; } catch(e){ read = {}; }
   function saveRead(){ try { localStorage.setItem(READ_KEY, JSON.stringify(read)); } catch(e){} }
 
-  var state = { group:'all', lib:'all', tag:null, q:'' };
+  var state = { group:'all', lib:'all', tag:null, q:'', week:'all' };
+
+  /* ── 주차 선택 (1~20주차 바로 보기) ── */
+  var weekSel = document.getElementById('weekSel');
+  (function(){
+    var o = document.createElement('option'); o.value = 'all'; o.textContent = '전체 (20주)'; weekSel.appendChild(o);
+    D.weeks.forEach(function(w){
+      var x = document.createElement('option'); x.value = String(w.week); x.textContent = w.week + '주차 · ' + w.theme; weekSel.appendChild(x);
+    });
+  })();
+  function syncWeekUI(){
+    weekSel.value = String(state.week);
+    weekSel.classList.toggle('on', state.week !== 'all');
+  }
+  function resetChips(wrapId, attr, val){
+    var wrap = document.getElementById(wrapId);
+    Array.prototype.forEach.call(wrap.querySelectorAll('button.chip'), function(x){
+      x.classList.toggle('on', (x.getAttribute(attr) || '') === val);
+    });
+  }
+  function setWeek(v){
+    state.week = (v === 'all' || v === '' || v == null) ? 'all' : parseInt(v, 10);
+    if (state.week !== 'all' && state.group !== 'all'){
+      state.group = 'all';
+      resetChips('grpFilter', 'data-g', 'all');
+    }
+    syncWeekUI();
+    renderWeeks();
+  }
+  weekSel.addEventListener('change', function(){ setWeek(weekSel.value); });
+  function stepWeek(d){
+    var n = D.weeks.length;
+    var cur = state.week === 'all' ? (d > 0 ? 0 : 1) : state.week;
+    setWeek(((cur - 1 + d) % n + n) % n + 1);
+  }
+  document.getElementById('weekPrev').addEventListener('click', function(){ stepWeek(-1); });
+  document.getElementById('weekNext').addEventListener('click', function(){ stepWeek(1); });
 
   /* ── 탭 ── */
   var tabBtns = document.querySelectorAll('nav.tabs button');
@@ -357,6 +413,7 @@ html.lj-locked body > *:not(#ljLock){visibility:hidden !important}
       Array.prototype.forEach.call(wrap.querySelectorAll('button.chip'), function(x){ x.classList.remove('on'); });
       b.classList.add('on');
       state[key] = b.getAttribute(attr) || null;
+      if (key === 'group' && state.group !== 'all' && state.week !== 'all'){ state.week = 'all'; syncWeekUI(); }
       renderWeeks();
     });
   }
@@ -421,6 +478,7 @@ html.lj-locked body > *:not(#ljLock){visibility:hidden !important}
     var html = '';
     var shown = 0;
     D.weeks.forEach(function(w){
+      if (state.week !== 'all' && w.week !== state.week) return;
       if (state.group !== 'all' && w.group !== state.group) return;
       var books = (byWeek[w.week] || []).filter(match);
       if (!books.length) return;
@@ -439,7 +497,22 @@ html.lj-locked body > *:not(#ljLock){visibility:hidden !important}
         + '</article>';
     });
     list.innerHTML = html;
-    document.getElementById('emptyMsg').hidden = shown > 0;
+    var em = document.getElementById('emptyMsg');
+    em.hidden = shown > 0;
+    if (!shown){
+      if (state.week !== 'all'){
+        em.innerHTML = '<div>' + state.week + '주차에 지금 조건(소장·태그·검색)에 맞는 책이 없어요.</div><button type="button" class="chip on" id="clearExtra">' + state.week + '주차 책 모두 보기</button>';
+        document.getElementById('clearExtra').addEventListener('click', function(){
+          state.lib = 'all'; state.tag = null; state.q = '';
+          document.getElementById('q').value = '';
+          resetChips('libFilter', 'data-l', 'all');
+          resetChips('tagFilter', 'data-t', '');
+          renderWeeks();
+        });
+      } else {
+        em.textContent = '조건에 맞는 책이 없어요. 필터를 바꿔 보세요.';
+      }
+    }
     bindChecks();
   }
   function bindChecks(){
@@ -485,7 +558,7 @@ html.lj-locked body > *:not(#ljLock){visibility:hidden !important}
       var tg = (byWeek[w.week] || []).filter(function(b){ return !b.gy; });
       total += tg.length;
       if (!tg.length){
-        return '<div class="wk-tg"><div class="wk-tg-h"><h3>' + w.week + '주 · ' + esc(w.theme) + '</h3></div>'
+        return '<div class="wk-tg" data-week="' + w.week + '"><div class="wk-tg-h"><h3>' + w.week + '주 · ' + esc(w.theme) + '</h3></div>'
           + '<div class="tg-none">🟢 이번 주 책 5권은 모두 장유도서관 소장이에요 — 타관 신청 없음</div></div>';
       }
       var items = tg.map(function(b){ return '<li><b>' + esc(b.title) + '</b> — <span class="l">' + esc(b.libs.join(' · ')) + '</span></li>'; }).join('');
@@ -495,6 +568,21 @@ html.lj-locked body > *:not(#ljLock){visibility:hidden !important}
         + '<ol class="tglist">' + items + '</ol></div>';
     }).join('');
     document.getElementById('tgList').innerHTML = html;
+
+    var tgWeekSel = document.getElementById('tgWeekSel');
+    (function(){
+      var o = document.createElement('option'); o.value = 'all'; o.textContent = '전체 (20주)'; tgWeekSel.appendChild(o);
+      D.weeks.forEach(function(w){
+        var x = document.createElement('option'); x.value = String(w.week); x.textContent = w.week + '주차 · ' + w.theme; tgWeekSel.appendChild(x);
+      });
+    })();
+    tgWeekSel.addEventListener('change', function(){
+      var v = tgWeekSel.value;
+      tgWeekSel.classList.toggle('on', v !== 'all');
+      Array.prototype.forEach.call(document.querySelectorAll('#tgList .wk-tg'), function(el){
+        el.hidden = (v !== 'all' && el.getAttribute('data-week') !== v);
+      });
+    });
 
     function copyText(text, cb){
       if (navigator.clipboard && navigator.clipboard.writeText){
